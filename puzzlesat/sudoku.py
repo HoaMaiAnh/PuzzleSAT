@@ -6,7 +6,7 @@ from collections.abc import Hashable, Sequence
 from math import isqrt
 from typing import Any, cast
 
-from ..cnf import CNF, alo, amo_pairwise, amo_sequential
+from .cnf import CNF, alo, amo_pairwise, amo_sequential
 from .base import Encoding, Puzzle, PuzzleError
 
 SYMBOLS = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
