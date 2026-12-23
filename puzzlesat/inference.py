@@ -66,8 +66,8 @@ class Reasoner:
             return "là dữ kiện của đề"
         clause = self.solver.clauses[ci]
         rule = self.puzzle.explain_clause(self.enc, clause, lit)
-        if rule is not None:
-            return rule
+ if isinstance(rule, str) and rule:
+     return rule
         others = [x for x in clause if x != lit and abs(x) in self.cell_of]
         if not others:
             return "suy ra trực tiếp từ một ràng buộc luật chơi qua biến phụ"
