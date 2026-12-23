@@ -5,10 +5,10 @@ from __future__ import annotations
 from typing import Any, cast
 
 from .puzzles.base import Encoding, Puzzle, PuzzleError
-from .kakuro import Kakuro
-from .nonogram import Nonogram
-from .starbattle import StarBattle
-from .sudoku import Sudoku
+from .puzzles.kakuro import Kakuro
+from .puzzles.nonogram import Nonogram
+from .puzzles.starbattle import StarBattle
+from .puzzles.sudoku import Sudoku
 
 KINDS = {"sudoku": Sudoku, "nonogram": Nonogram, "starbattle": StarBattle, "kakuro": Kakuro}
 
