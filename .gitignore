@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.coverage
+.hypothesis/
+.pytest_cache/
+.mypy_cache/
+lean/.lake/
+*.db
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+# Nonogram webpbn: bản quyền của tác giả, chỉ tải về dùng cá nhân (giữ MANIFEST.csv)
+data/nonograms/*.non
+data/nonograms/*.g
+# Ảnh N3 có thể chứa thông tin cá nhân: chỉ đưa labels.csv và kết quả
+data/photos/*.jpg
+data/photos/*.jpeg
+data/photos/*.png

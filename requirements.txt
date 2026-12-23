@@ -1,0 +1,6 @@
+fastapi==0.168.1
+uvicorn==0.54.0
+python-multipart==0.0.20
+numpy==2.5.3
+opencv-python-headless==5.1.0.95
+pillow==13.0.0.post1
