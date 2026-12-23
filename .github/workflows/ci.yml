@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Kiểm tra kiểu tĩnh
+        run: mypy
+      - name: Kiểm thử và độ phủ nhánh (≥ 85 %)
+        run: pytest --cov --cov-report=term-missing
+      - name: Bộ giải chạy trên điện thoại (JavaScript)
+        run: node bench/n1_js.mjs 2000
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: Không còn sorry
+        run: "! grep -rn --include=*.lean -E '^[^-]*\\bsorry\\b' lean/PuzzleSAT"
