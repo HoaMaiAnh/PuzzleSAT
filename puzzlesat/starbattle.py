@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Hashable, Sequence
 from typing import Any, cast
 
-from .cnf import CNF, exactly_k
+from ..cnf import CNF, exactly_k
 from .base import Encoding, Puzzle, PuzzleError
 
 
