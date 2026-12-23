@@ -58,7 +58,7 @@ class Reasoner:
 
     # ---------------------------------------------------------------- tiện ích
     def describe(self, lit: int) -> str:
-        return self.puzzle.describe_literal(self.enc, lit) or f"biến phụ {abs(lit)} {'đúng' if lit > 0 else 'sai'}"
+        return str(self.puzzle.describe_literal(self.enc, lit) or f"biến phụ {abs(lit)} {'đúng' if lit > 0 else 'sai'}")
 
     def _explain_clause(self, lit: int) -> str:
         ci = self.solver.reason[abs(lit)]
