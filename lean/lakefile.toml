@@ -1,0 +1,5 @@
+name = "PuzzleSAT"
+defaultTargets = ["PuzzleSAT"]
+
+[[lean_lib]]
+name = "PuzzleSAT"
