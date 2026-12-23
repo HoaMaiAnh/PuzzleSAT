@@ -18,7 +18,7 @@ from functools import lru_cache
 from itertools import combinations
 from typing import Any, cast
 
-from .cnf import CNF, alo, amo_pairwise, amo_sequential
+from ..cnf import CNF, alo, amo_pairwise, amo_sequential
 from .base import Encoding, Puzzle, PuzzleError
 
 Cell = tuple[int, int]
