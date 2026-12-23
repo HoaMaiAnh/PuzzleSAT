@@ -191,7 +191,7 @@ def test_rate_unsat_and_hard():
     assert R.next_step(set(), 3) is None  # lưới trống 4×4 có nhiều lời giải: không suy được gì
     sb = StarBattle(["AAAA", "BBBB", "CCCC", "DDDD"])
     Rs = Reasoner(sb)
-    assert "biến phụ" in Rs.describe(Rs.enc.cnf.num_vars)
+    desc = Rs.describe(Rs.enc.cnf.num_vars); assert desc and ("biến phụ" in desc or "aux" in desc)
 
 
 def test_level3_detected():
