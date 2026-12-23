@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f4e79">
+  <title>PuzzleSAT</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" v-cloak>
+  <header>
+    <h1>PuzzleSAT</h1>
+    <span class="net" :class="{off: offline}">{{ offline ? 'ngoại tuyến' : 'trực tuyến' }}</span>
+  </header>
+
+  <nav class="tabs">
+    <button v-for="t in tabs" :key="t.id" :class="{on: tab===t.id}" @click="tab=t.id">{{ t.name }}</button>
+  </nav>
+
+  <!-- ======================= CHƠI / NHẬP ĐỀ ======================= -->
+  <main v-if="tab==='play'">
+    <div class="row">
+      <select v-model="kind" @change="loadExample">
+        <option value="sudoku">Sudoku</option>
+        <option value="nonogram">Nonogram</option>
+        <option value="starbattle">Star Battle</option>
+        <option value="kakuro">Kakuro</option>
+      </select>
+      <div class="seg">
+        <button :class="{on: mode==='edit'}" @click="mode='edit'">Nhập đề</button>
+        <button :class="{on: mode==='play'}" @click="startPlay">Chơi</button>
+      </div>
+      <span class="timer" v-if="mode==='play'">⏱ {{ clock }}</span>
+    </div>
+
+    <!-- công cụ nhập đề theo loại -->
+    <div class="row small" v-if="mode==='edit'">
+      <template v-if="kind==='sudoku'">
+        <label>Cỡ <select v-model.number="sdSize" @change="newSudoku"><option :value="4">4×4</option><option :value="9">9×9</option><option :value="16">16×16</option></select></label>
+        <label class="file">📷 Chụp/chọn ảnh<input type="file" accept="image/*" capture="environment" @change="recognize"></label>
+        <button @click="pasteText">Dán chuỗi</button>
+        <button @click="newSudoku">Xóa</button>
+      </template>
+      <template v-if="kind==='nonogram'">
+        <label>Hàng <input type="number" min="2" max="30" v-model.number="ngH" @change="resizeNono"></label>
+        <label>Cột <input type="number" min="2" max="30" v-model.number="ngW" @change="resizeNono"></label>
+        <button @click="pasteNon">Dán .non</button>
+      </template>
+      <template v-if="kind==='starbattle'">
+        <label>n <input type="number" min="4" max="14" v-model.number="sbN" @change="resizeStar"></label>
+        <label>k <input type="number" min="1" max="3" v-model.number="sbK"></label>
+        <span>Vùng:</span>
+        <button v-for="(c,i) in regionColors.slice(0, sbN)" :key="i" class="swatch" :class="{on: paint===i}" :style="{background:c}" @click="paint=i">{{ letters[i] }}</button>
+      </template>
+      <template v-if="kind==='kakuro'">
+        <label>Hàng <input type="number" min="2" max="14" v-model.number="kkH" @change="resizeKakuro"></label>
+        <label>Cột <input type="number" min="2" max="14" v-model.number="kkW" @change="resizeKakuro"></label>
+        <span class="hint-txt">Chạm ô để đổi: đen → trắng → gợi ý (nhập "dọc\ngang")</span>
+      </template>
+    </div>
+
+    <!-- ======== bảng ======== -->
+    <div class="board-wrap">
+      <!-- Sudoku -->
+      <table v-if="kind==='sudoku'" class="board sudoku" :class="'n'+sdSize">
+        <tr v-for="(row,r) in sd" :key="r">
+          <td v-for="(v,c) in row" :key="c" @click="sel=[r,c]"
+              :class="cellClass(r,c)" :style="boxBorder(r,c)">
+            <span v-if="v" class="given">{{ sym(v) }}</span>
+            <span v-else-if="play[r] && play[r][c]" class="entry">{{ sym(play[r][c]) }}</span>
+            <span v-else-if="shown && shown[r][c]" class="sol">{{ sym(shown[r][c]) }}</span>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Nonogram -->
+      <table v-if="kind==='nonogram'" class="board nono">
+        <tr>
+          <th></th>
+          <th v-for="(c,j) in ngCols" :key="j" class="clue col">
+            <input v-if="mode==='edit'" v-model="ngColsText[j]" @change="syncNono" inputmode="numeric">
+            <span v-else v-for="(x,i) in c" :key="i">{{ x }}</span>
+          </th>
+        </tr>
+        <tr v-for="(row,r) in ngRows" :key="r">
+          <th class="clue row">
+            <input v-if="mode==='edit'" v-model="ngRowsText[r]" @change="syncNono" inputmode="numeric">
+            <span v-else>{{ row.join(' ') || 0 }}</span>
+          </th>
+          <td v-for="(c,j) in ngCols" :key="j" @click="tapBinary(r,j)" :class="binClass(r,j)"></td>
+        </tr>
+      </table>
+
+      <!-- Star Battle -->
+      <table v-if="kind==='starbattle'" class="board star">
+        <tr v-for="(row,r) in sbReg" :key="r">
+          <td v-for="(g,c) in row" :key="c" :style="starStyle(r,c)" @click="tapStar(r,c)" :class="binClass(r,c)">
+            <span v-if="starAt(r,c)">★</span>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Kakuro -->
+      <table v-if="kind==='kakuro'" class="board kakuro">
+        <tr v-for="(row,r) in kk" :key="r">
+          <td v-for="(t,c) in row" :key="c" @click="tapKakuro(r,c)" :class="kakClass(r,c)">
+            <template v-if="t.includes('\\')">
+              <span class="kd">{{ t.split('\\')[0] }}</span><span class="kr">{{ t.split('\\')[1] }}</span>
+            </template>
+            <span v-else-if="t==='.' && play[r] && play[r][c]" class="entry">{{ play[r][c] }}</span>
+            <span v-else-if="t==='.' && shown && shown[r][c]" class="sol">{{ shown[r][c] }}</span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- bàn phím số -->
+    <div class="pad" v-if="(kind==='sudoku' || (kind==='kakuro' && mode==='play')) && sel">
+      <button v-for="d in padDigits" :key="d" @click="enter(d)">{{ sym(d) }}</button>
+      <button class="del" @click="enter(0)">⌫</button>
+    </div>
+
+    <div class="actions">
+      <button class="primary" @click="doSolve" :disabled="busy">Giải</button>
+      <button @click="doHint" :disabled="busy">Gợi ý</button>
+      <button @click="doRate" :disabled="busy">Độ khó</button>
+      <button @click="doCompare" :disabled="busy">So sánh bộ giải</button>
+      <button v-if="kind==='sudoku'" @click="doFewest" :disabled="busy">Ít gợi ý nhất</button>
+      <button v-if="shown" @click="shown=null; diff=[]">Ẩn lời giải</button>
+    </div>
+
+    <div class="msg" v-if="msg" :class="msgKind">
+      <div v-html="msg"></div>
+    </div>
+    <table class="cmp" v-if="cmpRows.length">
+      <tr><th>Bộ giải</th><th>Kết quả</th><th>Số nút</th><th>ms</th></tr>
+      <tr v-for="r in cmpRows" :key="r.solver"><td>{{ solverName[r.solver] || r.solver }}</td><td>{{ r.status }}</td><td>{{ r.nodes }}</td><td>{{ r.ms }}</td></tr>
+    </table>
+  </main>
+
+  <!-- ======================= TẠO ĐỀ ======================= -->
+  <main v-if="tab==='gen'">
+    <div class="card">
+      <h2>Sinh câu đố mới (lời giải duy nhất)</h2>
+      <div class="row">
+        <select v-model="genKind">
+          <option value="sudoku">Sudoku</option>
+          <option value="nonogram">Nonogram</option>
+          <option value="starbattle">Star Battle</option>
+        </select>
+        <label v-if="genKind==='sudoku'">Cấp
+          <select v-model="genLevel">
+            <option :value="null">bất kỳ</option>
+            <option :value="1">1 – lan truyền đơn vị</option>
+            <option :value="2">2 – thăm dò literal</option>
+            <option :value="3">3 – lặp hai mức</option>
+          </select>
+        </label>
+        <label v-else>Cỡ <input type="number" v-model.number="genSize" min="5" max="15"></label>
+        <label>Hạt giống <input type="number" v-model.number="genSeed" placeholder="ngẫu nhiên"></label>
+        <button class="primary" @click="doGenerate" :disabled="busy">Sinh</button>
+      </div>
+      <p class="hint-txt">Mỗi câu đố sinh ra được kiểm tra duy nhất lời giải; Sudoku là tối tiểu theo bao hàm (bỏ bất kỳ gợi ý nào sẽ mất tính duy nhất).</p>
+    </div>
+  </main>
+
+  <!-- ======================= LỊCH SỬ ======================= -->
+  <main v-if="tab==='hist'">
+    <div class="card">
+      <label>Tên người chơi <input v-model="player" @change="savePlayer"></label>
+      <button @click="loadHistory">Tải</button>
+    </div>
+    <div class="card" v-if="stats.length">
+      <h2>Thống kê</h2>
+      <table class="cmp">
+        <tr><th>Loại</th><th>Cấp</th><th>Số ván</th><th>TB (s)</th><th>Tốt nhất (s)</th></tr>
+        <tr v-for="g in stats" :key="g.kind+g.level"><td>{{ g.kind }}</td><td>{{ g.level ?? '–' }}</td><td>{{ g.count }}</td><td>{{ g.avg_seconds.toFixed(1) }}</td><td>{{ g.best_seconds.toFixed(1) }}</td></tr>
+      </table>
+    </div>
+    <div class="card" v-if="history.length">
+      <h2>Lịch sử</h2>
+      <table class="cmp">
+        <tr><th>Thời điểm</th><th>Loại</th><th>Cấp</th><th>Thời gian</th><th>Gợi ý</th></tr>
+        <tr v-for="h in history" :key="h.id"><td>{{ new Date(h.at*1000).toLocaleString('vi-VN') }}</td><td>{{ h.kind }}</td><td>{{ h.level ?? '–' }}</td><td>{{ h.seconds.toFixed(1) }} s</td><td>{{ h.hints }}</td></tr>
+      </table>
+    </div>
+  </main>
+
+  <footer>Bài tập lớn Toán rời rạc – Đề tài 03. Lõi: mã hóa CNF, DPLL, quay lui MRV, dancing links.</footer>
+</div>
+<script src="vue.global.prod.js"></script>
+<script src="solver.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
