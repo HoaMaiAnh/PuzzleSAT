@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .base import Encoding, Puzzle, PuzzleError
+from .puzzles.base import Encoding, Puzzle, PuzzleError
 from .kakuro import Kakuro
 from .nonogram import Nonogram
 from .starbattle import StarBattle
