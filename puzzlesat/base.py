@@ -14,7 +14,7 @@ from collections.abc import Hashable
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..cnf import CNF
+from .cnf import CNF
 
 
 class PuzzleError(ValueError):
