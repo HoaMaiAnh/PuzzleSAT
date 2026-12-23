@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from .puzzles.base import Encoding, Puzzle, PuzzleError
 from .kakuro import Kakuro
@@ -21,16 +21,16 @@ def from_dict(data: dict[str, Any]) -> Puzzle:
     try:
         if kind == "sudoku":
             if isinstance(data.get("text"), str):
-                return Sudoku.parse(data["text"])
-            return Sudoku(data["grid"])
+                return cast(Puzzle, Sudoku.parse(data["text"]))
+            return cast(Puzzle, Sudoku(data["grid"]))
         if kind == "nonogram":
             if isinstance(data.get("non"), str):
-                return Nonogram.parse_non(data["non"])
-            return Nonogram(data["rows"], data["cols"])
+                return cast(Puzzle, Nonogram.parse_non(data["non"]))
+            return cast(Puzzle, Nonogram(data["rows"], data["cols"]))
         if kind == "starbattle":
-            return StarBattle(data["regions"], int(data.get("k", 1)))
+            return cast(Puzzle, StarBattle(data["regions"], int(data.get("k", 1))))
         if kind == "kakuro":
-            return Kakuro(data["grid"])
+            return cast(Puzzle, Kakuro(data["grid"]))
     except KeyError as e:
         raise PuzzleError(f"thiếu trường {e.args[0]!r}") from e
     except (TypeError, ValueError) as e:
