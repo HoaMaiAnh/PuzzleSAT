@@ -96,28 +96,6 @@ PuzzleSAT là bài tập lớn học phần **Toán rời rạc – Đề tài 0
   </tr>
 </table>
 
-## Kiến trúc
-
-```mermaid
-flowchart TB
-    U[Người dùng] --> FE[Vue 3 PWA · web/]
-    FE --> API[FastAPI · service/]
-    API --> CORE[Thư viện lõi PuzzleSAT · puzzlesat/]
-    CORE --> CNF[CNF và mã hóa ràng buộc]
-    CORE --> SOLVERS[DPLL · CDCL · MRV · DLX]
-    CORE --> PUZZLES[Sudoku · Nonogram · Star Battle · Kakuro]
-    API --> DB[(SQLite · lịch sử và thống kê)]
-    LEAN[Lean 4 · hình thức hóa] -. kiểm chứng .-> CNF
-```
-
-| Thành phần | Công nghệ / thư mục | Vai trò |
-|---|---|---|
-| Giao diện | Vue 3, PWA — `web/` | Giao diện tương tác, có hỗ trợ ngoại tuyến |
-| API | FastAPI — `service/` | Cung cấp endpoint giải, gợi ý, sinh đề, lịch sử và thống kê |
-| Lõi thuật toán | Python — `puzzlesat/` | Mã hóa CNF, các bộ giải và xử lý câu đố |
-| Lưu trữ | SQLite | Lịch sử giải và dữ liệu thống kê |
-| Hình thức hóa | Lean 4 — `lean/` | Hình thức hóa một số tính chất của mã hóa Sinz và tính duy nhất |
-| Kiểm thử/benchmark | `tests/`, `bench/` | Kiểm thử, so sánh bộ giải và đo hiệu năng |
 
 ## Các bộ giải và kỹ thuật
 
