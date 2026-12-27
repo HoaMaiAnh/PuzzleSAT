@@ -208,6 +208,35 @@ puzzlesat/
 ## Báo cáo học phần
 
 PuzzleSAT được thực hiện trong khuôn khổ **Bài tập lớn Toán rời rạc — Đề tài 03**. Báo cáo LaTeX nằm trong `report/` (`main.tex` và bản PDF đã biên dịch). Thông tin nguồn dữ liệu, quy trình nộp bài và các thực nghiệm cần hoàn thành được ghi trong `data/README.md` và `docs/nop_bai/`.
+### Thành viên
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="180">
+        <a href="https://github.com/25112163-sys">
+          <img src="https://github.com/25112163-sys.png" width="90" height="90" alt="25112163-sys" /><br />
+          <strong>25112163-sys</strong>
+        </a>
+      </td>
+      <td align="center" width="180">
+        <a href="https://github.com/25112138-dot">
+          <img src="https://github.com/25112138-dot.png" width="90" height="90" alt="25112138-dot" /><br />
+          <strong>25112138-dot</strong>
+        </a>
+      </td>
+      <td align="center" width="180">
+        <a href="https://github.com/biennguyencong25032007-hub">
+          <img src="https://github.com/biennguyencong25032007-hub.png" width="90" height="90" alt="biennguyencong25032007-hub" /><br />
+          <strong>biennguyencong25032007-hub</strong>
+        </a>
+      </td>
+      <td align="center" width="180">
+        <a href="https://github.com/HoaMaiAnh">
+          <img src="https://github.com/HoaMaiAnh.png" width="90" height="90" alt="HoaMaiAnh" /><br />
+          <strong>HoaMaiAnh</strong>
+        </a>
+      </td>
+    </tr>
 
 ## Đóng góp và ghi nhận
 
