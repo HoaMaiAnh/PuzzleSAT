@@ -1,4 +1,3 @@
-
 /* Phong cách "giấy kẻ ô và bút mực": nền giấy, mực chàm, bút dạ vàng. */
 :root { --ink:#1d2460; --blue:#3546c4; --mark:#ffd84d; --paper:#f3f6ff; --grid:#dde5fb; --line:#1d2460; --soft:#c5cdea; }
 * { box-sizing: border-box; }
@@ -82,4 +81,57 @@ td.hint { box-shadow:inset 0 0 0 4px #12b886; }
 .cmp th,.cmp td { border-bottom:1px solid var(--soft); padding:8px; text-align:left; }
 .hint-txt { color:#555f91; font-size:.85rem; }
 footer { text-align:center; font-size:.75rem; color:#555f91; padding:20px 14px; }
- 
+
+/* ---------- Hiệu ứng khi tương tác ---------- */
+button,select,input,label.file { transition:transform .12s,background-color .2s,border-color .2s,color .2s,box-shadow .12s; }
+button:hover:not(:disabled) { transform:translateY(-2px); }
+button:active:not(:disabled) { transform:translateY(2px) scale(.96); }
+button.primary:active:not(:disabled) { box-shadow:0 0 0 var(--ink); }
+.board td { transition:background-color .18s,box-shadow .18s,filter .15s; }
+@media (hover:hover) { .board td:hover { filter:brightness(.92); } }
+.entry,.sol,.star td span { display:inline-block; animation:pop .28s cubic-bezier(.3,1.6,.5,1) both; }
+.nono td.fill,.nono td.sol { animation:fill .25s ease-out both; }
+td.hint { animation:pulse .8s ease-in-out 3; }
+td.wrong { animation:shake .35s; }
+.msg,.cmp { animation:rise .25s ease-out; }
+main { animation:rise .2s ease-out; }
+@keyframes pop { from { transform:scale(.2); opacity:0; } }
+@keyframes fill { from { opacity:.2; } }
+@keyframes pulse { 50% { background-color:#a7f3d0; } }
+@keyframes shake { 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
+@keyframes rise { from { opacity:0; translate:0 8px; } }
+/* lời giải hiện lần lượt theo đường chéo */
+.board tr:nth-child(1) { --r:1; }
+.board td:nth-child(1) { --c:1; }
+.board tr:nth-child(2) { --r:2; }
+.board td:nth-child(2) { --c:2; }
+.board tr:nth-child(3) { --r:3; }
+.board td:nth-child(3) { --c:3; }
+.board tr:nth-child(4) { --r:4; }
+.board td:nth-child(4) { --c:4; }
+.board tr:nth-child(5) { --r:5; }
+.board td:nth-child(5) { --c:5; }
+.board tr:nth-child(6) { --r:6; }
+.board td:nth-child(6) { --c:6; }
+.board tr:nth-child(7) { --r:7; }
+.board td:nth-child(7) { --c:7; }
+.board tr:nth-child(8) { --r:8; }
+.board td:nth-child(8) { --c:8; }
+.board tr:nth-child(9) { --r:9; }
+.board td:nth-child(9) { --c:9; }
+.board tr:nth-child(10) { --r:10; }
+.board td:nth-child(10) { --c:10; }
+.board tr:nth-child(11) { --r:11; }
+.board td:nth-child(11) { --c:11; }
+.board tr:nth-child(12) { --r:12; }
+.board td:nth-child(12) { --c:12; }
+.board tr:nth-child(13) { --r:13; }
+.board td:nth-child(13) { --c:13; }
+.board tr:nth-child(14) { --r:14; }
+.board td:nth-child(14) { --c:14; }
+.board tr:nth-child(15) { --r:15; }
+.board td:nth-child(15) { --c:15; }
+.board tr:nth-child(16) { --r:16; }
+.board td:nth-child(16) { --c:16; }
+.board .sol,.star td span,.nono td.sol { animation-delay:calc((var(--r,0) + var(--c,0)) * 30ms); }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
