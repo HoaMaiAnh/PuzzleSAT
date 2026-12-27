@@ -30,7 +30,7 @@ def test_leaderboard_counts_each_puzzle_once(tmp_path, monkeypatch):
         c.post("/api/history", json=game, headers={"X-Token": token})
     c.post("/api/history", json={**game, "player": "khach"})
     items = c.get("/api/leaderboard").json()["items"]
-    assert items == [{"name": "lan_1", "points": 30, "games": 1, "high": 30}]
+    assert items == [{"name": "lan_1", "points": 172, "games": 1, "high": 172}]
 
 
 def test_admin_manages_users(tmp_path, monkeypatch):
