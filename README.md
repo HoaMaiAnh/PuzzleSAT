@@ -69,17 +69,37 @@ PuzzleSAT là bài tập lớn học phần **Toán rời rạc – Đề tài 0
 
 ## Giao diện
 
-<div align="center">
-  <p><strong>Sudoku — nhập đề, thao tác trên lưới và nhận gợi ý</strong></p>
-  <img src="report/fig/ui_sudoku_hint.png" width="72%" alt="Giao diện PuzzleSAT Sudoku với gợi ý theo bước" />
-  <br />
-  <sub>Giao diện minh họa chức năng Sudoku và giải thích gợi ý.</sub>
-</div>
-<div align="center">
-  <p><strong>Các loại câu đố được hỗ trợ</strong></p>
-  <img src="report/fig/ui_kinds.png" width="100%" alt="Giao diện PuzzleSAT cho Sudoku, Star Battle và Kakuro" />
-  <sub>Ảnh giao diện tổng hợp từ ứng dụng.</sub>
-</div>
+<p align="center">
+  <strong>PuzzleSAT hỗ trợ bốn loại câu đố logic</strong><br />
+  <sub>Chọn loại trò chơi để khám phá cách mô hình hóa và giải bằng SAT.</sub>
+</p><table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="web/assets/sudoku.svg" width="100%" alt="Minh họa bảng Sudoku" /><br />
+      <h3>🔢 Sudoku</h3>
+      <sub>Điền chữ số sao cho mỗi hàng, cột và vùng chứa các số không lặp.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="web/assets/nonogram.svg" width="100%" alt="Minh họa câu đố Nonogram" /><br />
+      <h3>🟩 Nonogram</h3>
+      <sub>Tô các ô theo gợi ý số ở hàng và cột để khám phá hình ẩn.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="web/assets/starbattle.svg" width="100%" alt="Minh họa câu đố Star Battle" /><br />
+      <h3>⭐ Star Battle</h3>
+      <sub>Đặt sao theo quy tắc hàng, cột, vùng và khoảng cách giữa các sao.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="web/assets/kakuro.svg" width="100%" alt="Minh họa câu đố Kakuro" /><br />
+      <h3>➕ Kakuro</h3>
+      <sub>Điền chữ số để đạt tổng gợi ý, không lặp số trong mỗi nhóm.</sub>
+    </td>
+  </tr>
+</table><p align="center">
+  <sub>Hình minh họa được thiết kế riêng cho README; giao diện thao tác thực tế có thể khác tùy màn hình và trạng thái trò chơi.</sub>
+</p>
 
 ## Kiến trúc
 
