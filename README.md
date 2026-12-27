@@ -1,60 +1,220 @@
-# PuzzleSAT – giải, gợi ý và sinh câu đố logic bằng SAT
+[README_PuzzleSAT (1).md](https://github.com/user-attachments/files/36895514/README_PuzzleSAT.1.md)
+<div align="center">
+  <img src="web/icon.svg" width="110" alt="PuzzleSAT logo" />
+  <h1>PuzzleSAT</h1>
+  <p><strong>Giải · Gợi ý · Sinh câu đố logic bằng SAT</strong></p>
+  <p>
+    Một ứng dụng web/PWA dành cho các câu đố logic — kết hợp mô hình hóa CNF,
+    nhiều bộ giải tự cài đặt và các công cụ hỗ trợ người chơi.
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/Vue-3-42B883?logo=vue.js&logoColor=white" alt="Vue 3" />
+    <img src="https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
+    <img src="https://img.shields.io/badge/PWA-Offline--ready-5A0FC8?logo=pwa&logoColor=white" alt="PWA" />
+    <img src="https://img.shields.io/badge/SAT-CNF%20%7C%20DPLL%20%7C%20CDCL-243B6B" alt="SAT" />
+    <img src="https://img.shields.io/badge/Lean-4-7F52FF" alt="Lean 4" />
+  </p>
+  <p>
+    <a href="#tính-năng">Tính năng</a> ·
+    <a href="#giao-diện">Giao diện</a> ·
+    <a href="#kiến-trúc">Kiến trúc</a> ·
+    <a href="#cài-đặt">Cài đặt</a> ·
+    <a href="#kiểm-thử-và-thực-nghiệm">Thực nghiệm</a>
+  </p>
+</div>
 
-Bài tập lớn học phần Toán rời rạc, **Đề tài 03**. Ứng dụng web (PWA, cài được lên điện thoại
-Android/iOS và chạy ngoại tuyến) cho 4 loại câu đố: **Sudoku** (4×4, 9×9, 16×16), **Nonogram**,
-**Star Battle** và **Kakuro**. Ứng dụng nhập đề bằng chạm hoặc chụp ảnh, giải bằng nhiều bộ giải
-tự cài đặt, gợi ý từng bước kèm lý do, kiểm tra nghiệm duy nhất, sinh đề theo độ khó, tìm đề ít
-gợi ý nhất và thống kê lịch sử giải.
+---
 
-## Chạy nhanh
-> **Live Demo:** https://puzzlesat-1.onrender.com/
-## Kiến trúc (R2)
+## Tổng quan
 
-| Lớp | Thư mục | Nội dung |
+PuzzleSAT là bài tập lớn học phần **Toán rời rạc – Đề tài 03**. Dự án mô hình hóa các câu đố logic thành bài toán **Boolean Satisfiability (SAT)**, sau đó sử dụng các bộ giải để tìm lời giải, tạo gợi ý và sinh đề.
+
+Ứng dụng hỗ trợ **Sudoku (4×4, 9×9, 16×16), Nonogram, Star Battle và Kakuro**. Người dùng có thể nhập đề trực tiếp hoặc từ ảnh, xem lời giải và các bước suy luận, kiểm tra tính duy nhất của nghiệm, cũng như theo dõi lịch sử giải.
+
+## Tính năng
+
+<table>
+  <tr>
+    <td width="50%">
+      <h3>🧩 Giải câu đố</h3>
+      Hỗ trợ Sudoku, Nonogram, Star Battle và Kakuro với các bộ giải được nhóm tự cài đặt.
+    </td>
+    <td width="50%">
+      <h3>💡 Gợi ý theo bước</h3>
+      Đưa ra gợi ý kèm lý do suy luận, hỗ trợ người chơi hiểu cách giải.
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <h3>🎲 Sinh đề</h3>
+      Tạo câu đố theo độ khó và hỗ trợ tìm Sudoku có số lượng gợi ý ít.
+    </td>
+    <td>
+      <h3>📷 Nhập đề từ ảnh</h3>
+      Nhận dạng lưới câu đố từ hình ảnh để đưa vào quy trình giải.
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <h3>🔍 Kiểm tra nghiệm duy nhất</h3>
+      Xác minh nghiệm bằng cách kiểm tra khả năng tồn tại nghiệm thứ hai.
+    </td>
+    <td>
+      <h3>📊 So sánh và lịch sử</h3>
+      So sánh các bộ giải, lưu lịch sử và xem thống kê quá trình giải.
+    </td>
+  </tr>
+</table>
+
+## Giao diện
+
+<div align="center">
+  <p><strong>Sudoku — nhập đề, thao tác trên lưới và nhận gợi ý</strong></p>
+  <img src="report/fig/ui_sudoku_hint.png" width="72%" alt="Giao diện PuzzleSAT Sudoku với gợi ý theo bước" />
+  <br />
+  <sub>Giao diện minh họa chức năng Sudoku và giải thích gợi ý.</sub>
+</div>
+
+<br />
+
+<div align="center">
+  <p><strong>Các loại câu đố được hỗ trợ</strong></p>
+  <img src="report/fig/ui_kinds.png" width="100%" alt="Giao diện PuzzleSAT cho Sudoku, Star Battle và Kakuro" />
+  <sub>Ảnh giao diện tổng hợp từ ứng dụng.</sub>
+</div>
+
+## Kiến trúc
+
+```mermaid
+flowchart TB
+    U[Người dùng] --> FE[Vue 3 PWA · web/]
+    FE --> API[FastAPI · service/]
+    API --> CORE[Thư viện lõi PuzzleSAT · puzzlesat/]
+    CORE --> CNF[CNF và mã hóa ràng buộc]
+    CORE --> SOLVERS[DPLL · CDCL · MRV · DLX]
+    CORE --> PUZZLES[Sudoku · Nonogram · Star Battle · Kakuro]
+    API --> DB[(SQLite · lịch sử và thống kê)]
+    LEAN[Lean 4 · hình thức hóa] -. kiểm chứng .-> CNF
+```
+
+| Thành phần | Công nghệ / thư mục | Vai trò |
 |---|---|---|
-| Thư viện lõi | `puzzlesat/` | `cnf.py` (CNF, DIMACS, AMO theo cặp / Sinz, ≤k / ≥k / đúng k bằng bộ đếm tuần tự), `sat.py` (DPLL hai literal canh), `cdcl.py` (CDCL 1UIP, VSIDS, khởi động lại Luby), `backtrack.py` (MRV bitmask), `dlx.py` (Dancing Links), `puzzles/` (mã hóa 4 loại câu đố), `solve.py` (giải, kiểm tra duy nhất, nghiệm thứ hai), `inference.py` (UP / thăm dò literal / hai mức, gợi ý và chấm độ khó), `generate.py`, `minclues.py` (tập không tránh được + tập chạm), `reduction.py` (Latin → Sudoku), `vision.py` (nhận dạng lưới từ ảnh) |
-| Dịch vụ | `service/` | FastAPI + SQLite: `/api/solve`, `/compare`, `/hint`, `/rate`, `/generate`, `/fewest`, `/recognize`, `/history`, `/stats` |
-| Giao diện | `web/` | Vue 3 PWA (đóng gói sẵn, không cần Internet), service worker, bộ giải JS ngoại tuyến |
-| Hình thức hóa | `lean/` | Lean 4.20, không `sorry`: đúng đắn và kích thước 3n−4 của AMO Sinz, duy nhất ⇔ CNF ∧ ¬σ không thỏa |
+| Giao diện | Vue 3, PWA — `web/` | Giao diện tương tác, có hỗ trợ ngoại tuyến |
+| API | FastAPI — `service/` | Cung cấp endpoint giải, gợi ý, sinh đề, lịch sử và thống kê |
+| Lõi thuật toán | Python — `puzzlesat/` | Mã hóa CNF, các bộ giải và xử lý câu đố |
+| Lưu trữ | SQLite | Lịch sử giải và dữ liệu thống kê |
+| Hình thức hóa | Lean 4 — `lean/` | Hình thức hóa một số tính chất của mã hóa Sinz và tính duy nhất |
+| Kiểm thử/benchmark | `tests/`, `bench/` | Kiểm thử, so sánh bộ giải và đo hiệu năng |
 
-Mọi thuật toán lõi do nhóm tự cài đặt. PySAT (MiniSat 2.2) chỉ dùng trong `tests/` và `bench/` làm
-bộ giải đối chứng (R1).
+## Các bộ giải và kỹ thuật
+
+| Bộ giải / kỹ thuật | Mô tả |
+|---|---|
+| DPLL | Tìm kiếm SAT với lan truyền đơn vị và quay lui |
+| CDCL | Học mệnh đề xung đột, phân tích 1UIP, VSIDS và restart Luby |
+| MRV | Quay lui chọn biến/ô có ít lựa chọn còn lại |
+| DLX | Dancing Links cho mô hình Exact Cover |
+| CNF encoding | Pairwise AMO, Sinz AMO và bộ đếm tuần tự cho ràng buộc lực lượng |
+| Inference | Unit Propagation, literal probing và suy diễn hai mức |
+
+Các bộ giải lõi do nhóm tự triển khai. **PySAT/MiniSat 2.2 chỉ được dùng làm bộ giải đối chứng** trong kiểm thử và benchmark.
+
+## Cài đặt
+
+### Chạy nhanh bằng Python
+
+Yêu cầu: Python phiên bản tương thích với các dependency trong `requirements.txt`.
+
+```bash
+# Cài dependency
+python -m pip install -r requirements.txt
+
+# Khởi chạy API và ứng dụng
+uvicorn service.app:app --port 8000
+```
+
+Mở ứng dụng tại <http://localhost:8000> và tài liệu API tại <http://localhost:8000/docs>.
+
+### Chạy bằng Docker
+
+```bash
+docker build -t puzzlesat .
+docker run --rm -p 8000:8000 puzzlesat
+```
+
+### PWA trên điện thoại
+
+Mở ứng dụng qua địa chỉ máy chủ trên trình duyệt điện thoại, sau đó chọn **Thêm vào màn hình chính**. Bộ giải Sudoku JavaScript trong `web/solver.js` có thể hoạt động ngoại tuyến. Phần native C được biên dịch tự động ở lần chạy đầu; có thể tắt bằng biến môi trường `PUZZLESAT_NO_NATIVE=1`.
 
 ## Kiểm thử và thực nghiệm
 
+Cài dependency phát triển và chạy bộ kiểm thử:
+
 ```bash
-pip install -r requirements-dev.txt
-pytest --cov                        # 106 ca kiểm thử + độ phủ nhánh (ngưỡng 85 %)
-mypy                                # kiểm tra kiểu tĩnh (strict)
-python -m bench.n1_sudoku           # N1: toàn bộ 49 158 đề 17 gợi ý, so với PySAT
-node bench/n1_js.mjs                # N1: bộ giải JS (chạy trên điện thoại)
-python -m bench.fetch_webpbn --count 200   # tải 200 Nonogram webpbn vào data/nonograms/ (chạy trên máy nhóm)
-python -m bench.n1_nonogram         # N1: Nonogram (data/nonograms/ hoặc 200 đề tổng hợp)
-python -m bench.n1_nonogram --dir <thư mục .g> --name n1_nonogram_survey   # bộ khảo sát Wolter
-python -m bench.n3_photos           # N3: ảnh tự chụp (data/photos/)
-python -m bench.n3_players --db puzzlesat.db   # N3: Spearman cấp độ khó – thời gian
-python -m bench.n2_minclues 900 3   # N2: 20 lưới, giới hạn 900 s/lưới, 3 tiến trình
-python -m bench.profile_solvers     # R8: cProfile + trước/sau tối ưu
-python -m bench.encodings_levels    # so sánh mã hóa AMO, phân bố mức suy diễn
-python -m bench.mutation puzzlesat/cnf.py tests/test_cnf_sat.py   # kiểm thử đột biến
-python -m bench.figures             # vẽ hình cho báo cáo
-cd lean && lake build               # kiểm tra chứng minh Lean 4
-cd report && xelatex main.tex       # biên dịch báo cáo (chạy 2 lần)
+python -m pip install -r requirements-dev.txt
+pytest --cov
+mypy
 ```
 
-Mọi bộ sinh ngẫu nhiên dùng hạt giống cố định. Kết quả được ghi vào `results/`. Nguồn dữ liệu và
-giấy phép ghi trong `data/README.md`.
+Một số benchmark chính:
 
-## Kết quả hiện có (máy 4 lõi x86_64, Python 3.13)
+```bash
+python -m bench.n1_sudoku
+node bench/n1_js.mjs
+python -m bench.n1_nonogram
+python -m bench.n2_minclues 900 3
+python -m bench.profile_solvers
+python -m bench.mutation puzzlesat/cnf.py tests/test_cnf_sat.py
+cd lean && lake build
+```
 
-| Tiêu chí | Kết quả |
+### Kết quả đã ghi nhận
+
+Các kết quả dưới đây được trích từ README/bộ kết quả benchmark hiện có trong repository; hiệu năng phụ thuộc môi trường chạy.
+
+| Thực nghiệm | Kết quả |
 |---|---|
-| Kiểm thử | 106 ca đạt, độ phủ nhánh lõi + dịch vụ 97,5 %; mypy strict sạch |
-| Kiểm thử đột biến `cnf.py` | 92 / 101 đột biến bị phát hiện (91 %) |
-| N1: 49 158 đề 17 gợi ý | 100 % giải đúng và duy nhất; MRV-C trung vị 0,13 ms so với PySAT 9,0 ms (nhanh hơn ≈ 70 lần, yêu cầu ≤ 2 lần chậm hơn) |
-| N1: bộ giải JS (điện thoại) | trung bình 0,10 ms/đề trên cả 49 158 đề (yêu cầu < 0,1 s) |
-| N1: Nonogram | bộ khảo sát Wolter (31 câu webpbn khó): CDCL đúng 23/31 trong 100 s, chậm hơn MiniSat ≈ 43 lần (chưa đạt phần tốc độ); 200/200 trên đề tổng hợp |
-| N2: đề sinh ra | mọi đề được kiểm tra lại bằng PySAT là duy nhất |
-| N2: 17 gợi ý | 11 / 20 lưới, giới hạn 15 phút/lưới (yêu cầu ≥ 10 trong 1 giờ); trung vị 310 s; cả 11 đề được PySAT xác nhận duy nhất |
-| R8 | MRV thuần 125 ms → thêm hidden single 0,80 ms → C 0,018 ms (trung vị) |
-| Lean 4 | `seqAMO_correct`, `seqAMO_length`, `unique_iff_block_unsat` |
+| Kiểm thử | 106 ca kiểm thử; độ phủ nhánh lõi và dịch vụ 97,5%; mypy strict sạch |
+| Mutation testing — `cnf.py` | 92/101 đột biến được phát hiện (91%) |
+| Sudoku 17 gợi ý — 49.158 đề | MRV-C giải đúng 100%; thời gian trung vị 0,13 ms, PySAT 9,0 ms |
+| Sudoku JavaScript | Trung bình 0,10 ms/đề trên bộ 49.158 đề |
+| Nonogram tổng hợp | 200/200 đề giải đúng |
+| Nonogram khảo sát Wolter | CDCL giải đúng 23/31 đề trong giới hạn 100 giây; hiệu năng còn thấp hơn MiniSat |
+| Sinh Sudoku 17 gợi ý | 11/20 lưới đạt 17 gợi ý; trung vị 310 giây trong thí nghiệm được ghi nhận |
+| Tối ưu MRV | MRV thuần 125 ms → thêm Hidden Single 0,80 ms → bản C 0,018 ms (trung vị theo benchmark) |
+
+> **Lưu ý:** Một số giao thức thực nghiệm (đặc biệt N3: ảnh Sudoku tự chụp và người chơi thử) cần nhóm hoàn tất và cập nhật kết quả thực tế trước khi xem là kết quả cuối cùng.
+
+## Cấu trúc dự án
+
+```text
+puzzlesat/
+├── puzzlesat/          # Thư viện lõi, CNF, solver và mã hóa puzzle
+├── service/            # FastAPI, SQLite và API
+├── web/                # Vue 3 PWA, giao diện và solver JS
+├── tests/              # Kiểm thử tự động
+├── bench/              # Benchmark và profiling
+├── results/            # Kết quả benchmark đã lưu
+├── lean/               # Mã hình thức hóa Lean 4
+├── report/              # Báo cáo học phần và hình minh họa
+├── data/                # Dữ liệu đầu vào và hướng dẫn nguồn dữ liệu
+├── Dockerfile
+├── requirements.txt
+└── README.md
+```
+
+## Báo cáo học phần
+
+PuzzleSAT được thực hiện trong khuôn khổ **Bài tập lớn Toán rời rạc — Đề tài 03**. Báo cáo LaTeX nằm trong `report/` (`main.tex` và bản PDF đã biên dịch). Thông tin nguồn dữ liệu, quy trình nộp bài và các thực nghiệm cần hoàn thành được ghi trong `data/README.md` và `docs/nop_bai/`.
+
+## Đóng góp và ghi nhận
+
+Dự án được phát triển theo nhóm trong khuôn khổ học phần. Vui lòng tham khảo tài liệu phân công trong `docs/nop_bai/` để biết vai trò thành viên và tình trạng các hạng mục. Các thư viện và bộ dữ liệu bên ngoài được ghi nhận theo giấy phép và thông tin nguồn tương ứng trong repository.
+
+---
+
+<div align="center">
+  <strong>PuzzleSAT</strong><br />
+  <sub>Logic puzzles · SAT solving · Mathematical modeling</sub>
+</div>
