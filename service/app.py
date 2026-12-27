@@ -265,6 +265,22 @@ def api_logout(x_token: str = Header("")) -> dict[str, bool]:
     return {"ok": True}
 
 
+@app.get("/api/admin/users")
+def admin_users(x_token: str = Header("")) -> dict[str, Any]:
+    with closing(_db()) as con, con:
+        admin = auth.require_admin(con, x_token)
+        return {"users": auth.list_users(con, admin)}
+
+
+@app.delete("/api/admin/users/{name}")
+def admin_delete(name: str, x_token: str = Header("")) -> dict[str, bool]:
+    with closing(_db()) as con, con:
+        if auth.require_admin(con, x_token).lower() == name.lower():
+            raise HTTPException(400, "Không thể xoá tài khoản quản trị")
+        auth.delete_user(con, name)
+    return {"ok": True}
+
+
 @app.get("/api/leaderboard")
 def api_leaderboard(kind: str = "") -> dict[str, Any]:
     with closing(_db()) as con:

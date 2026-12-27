@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import secrets
 import sqlite3
 import time
@@ -66,3 +67,24 @@ def check_owner(con: sqlite3.Connection, player: str, token: str) -> str:
     if ok is None:
         raise HTTPException(401, "Tên này đã đăng ký, hãy đăng nhập")
     return str(user[0])
+
+
+def require_admin(con: sqlite3.Connection, token: str) -> str:
+    """Quản trị viên là tài khoản có tên trong biến môi trường ``PUZZLESAT_ADMIN``."""
+    _tables(con)
+    row = con.execute("SELECT name FROM sessions WHERE token=? AND expires>?", (_digest(token), time.time())).fetchone()
+    admin = os.environ.get("PUZZLESAT_ADMIN", "")
+    if row is None or not admin or str(row[0]).lower() != admin.lower():
+        raise HTTPException(403, "Chỉ quản trị viên được dùng chức năng này")
+    return str(row[0])
+
+
+def list_users(con: sqlite3.Connection, admin: str) -> list[dict[str, object]]:
+    sql = ("SELECT u.name, (SELECT COUNT(*) FROM history h WHERE h.player=u.name), "
+           "(SELECT COUNT(*) FROM sessions s WHERE s.name=u.name AND s.expires>?) FROM users u ORDER BY u.name")
+    return [{"name": n, "games": g, "sessions": s, "admin": n == admin} for n, g, s in con.execute(sql, (time.time(),))]
+
+
+def delete_user(con: sqlite3.Connection, name: str) -> None:
+    for sql in ("DELETE FROM users WHERE name=?", "DELETE FROM sessions WHERE name=?", "DELETE FROM history WHERE player=?"):
+        con.execute(sql, (name,))
