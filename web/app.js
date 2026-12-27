@@ -28,7 +28,7 @@ createApp({
     return {
       tabs: [{ id: 'play', name: 'Câu đố' }, { id: 'gen', name: 'Tạo đề' }, { id: 'hist', name: 'Lịch sử' }],
       user: localStorage.getItem('user') || '', toast: '', 
-      board: [], boardKind: '', peeked: {},
+      board: [], boardKind: '', boardError: '', unregistered: false, peeked: {},
       menu: true, pick: 'sudoku', pickSize: 9, pickLevel: null, genSdSize: 9,
       games: [{ id: 'sudoku', name: 'Sudoku', icon: '🔢', desc: 'Điền số không trùng' },
         { id: 'nonogram', name: 'Nonogram', icon: '🖼️', desc: 'Tô ô ra hình' },
@@ -53,6 +53,11 @@ createApp({
     };
   },
   computed: {
+    totalPoints() {
+      const best = {};
+      this.history.forEach((h) => { best[h.puzzle] = Math.max(best[h.puzzle] || 0, h.points || 0); });
+      return Object.values(best).reduce((a, b) => a + b, 0);
+    },
     points() {
       if (this.final !== null) return this.final;
       const [p, q] = POINTS[this.kind];
@@ -319,13 +324,15 @@ createApp({
     },
     async openRank() {
       this.menu = false; this.tab = 'rank';
-      try { this.board = (await api(`/api/leaderboard?kind=${this.boardKind}`)).items; } catch (e) { this.say(e.message, 'err'); }
+      this.boardError = '';
+      try { this.board = (await api(`/api/leaderboard?kind=${this.boardKind}`)).items; } catch (e) { this.board = []; this.boardError = e.message; }
     },
     savePlayer() { localStorage.setItem('player', this.player); },
     async loadHistory() {
       this.savePlayer();
       try {
-        this.history = (await api(`/api/history?player=${encodeURIComponent(this.player)}`)).items;
+        const d = await api(`/api/history?player=${encodeURIComponent(this.player)}`);
+        this.history = d.items; this.unregistered = !!this.user && !d.registered;
         this.stats = (await api(`/api/stats?player=${encodeURIComponent(this.player)}`)).groups;
       } catch (e) { this.say(e.message, 'err'); }
     },

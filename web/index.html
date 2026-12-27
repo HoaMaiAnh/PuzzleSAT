@@ -210,6 +210,7 @@
       <label>Tên người chơi <input v-model="player" @change="savePlayer" :disabled="!!user"></label>
       <button @click="loadHistory">Tải</button>
     </div>
+    <p class="msg warn" v-if="unregistered">Tên này không có tài khoản trên máy chủ nên không lên bảng xếp hạng. Hãy đăng xuất rồi đăng ký lại.</p>
     <div class="card" v-if="stats.length">
       <h2>Thống kê</h2>
       <table class="cmp">
@@ -219,9 +220,10 @@
     </div>
     <div class="card" v-if="history.length">
       <h2>Lịch sử</h2>
+      <p>Tổng điểm (mỗi đề lấy ván cao nhất): <b>{{ totalPoints }}</b></p>
       <table class="cmp">
-        <tr><th>Thời điểm</th><th>Loại</th><th>Cấp</th><th>Thời gian</th><th>Gợi ý</th></tr>
-        <tr v-for="h in history" :key="h.id"><td>{{ new Date(h.at*1000).toLocaleString('vi-VN') }}</td><td>{{ h.kind }}</td><td>{{ h.level ?? '–' }}</td><td>{{ h.seconds.toFixed(1) }} s</td><td>{{ h.hints }}</td></tr>
+        <tr><th>Thời điểm</th><th>Loại</th><th>Cấp</th><th>Thời gian</th><th>Gợi ý</th><th>Lỗi</th><th>Kết quả</th><th>Điểm</th></tr>
+        <tr v-for="h in history" :key="h.id"><td>{{ new Date(h.at*1000).toLocaleString('vi-VN') }}</td><td>{{ h.kind }}</td><td>{{ h.level ?? '–' }}</td><td>{{ h.seconds.toFixed(1) }} s</td><td>{{ h.hints }}</td><td>{{ h.mistakes || 0 }}</td><td>{{ h.solved ? 'Giải xong' : 'Nộp dở' }}</td><td><b>{{ h.points }}</b></td></tr>
       </table>
     </div>
   </main>
@@ -236,6 +238,7 @@
         <tr><th>Hạng</th><th>Người chơi</th><th>Tổng điểm</th><th>Điểm cao nhất</th><th>Số đề</th></tr>
         <tr v-for="(p,i) in board" :key="p.name" :class="{me: p.name===user}"><td>{{ ['🥇','🥈','🥉'][i] || i+1 }}</td><td>{{ p.name }}</td><td><b>{{ p.points }}</b></td><td>{{ p.high }}</td><td>{{ p.games }}</td></tr>
       </table>
+      <p class="msg err" v-else-if="boardError">Không tải được bảng xếp hạng: {{ boardError }}</p>
       <p v-else>Chưa có điểm. Đăng nhập rồi giải xong một đề để lên bảng.</p>
       <p class="hint-txt">Ô đúng: Sudoku +10, Kakuro +15, Nonogram +5, Star Battle +30. Ô sai: trừ 5 (Star Battle trừ 10), mỗi gợi ý trừ 20. Giải nhanh và đề khó được thưởng thêm. Sai 3 lần là hết ván. Bấm Nộp bài để chốt điểm khi chưa giải xong. Cần đăng nhập để lên bảng. Xem lời giải thì không tính.</p>
     </div>
