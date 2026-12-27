@@ -16,7 +16,7 @@ async function api(path, body, isForm) {
   opt.headers = { ...opt.headers, 'X-Token': localStorage.getItem('token') || '' };
   const r = await fetch(path, opt);
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.detail ? (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail)) : r.statusText);
+  if (!r.ok) throw new Error(data.detail ? (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail)) : r.statusText || `Máy chủ báo lỗi (mã ${r.status})`);
   return data;
 }
 
@@ -24,7 +24,7 @@ createApp({
   data() {
     return {
       tabs: [{ id: 'play', name: 'Câu đố' }, { id: 'gen', name: 'Tạo đề' }, { id: 'hist', name: 'Lịch sử' }],
-      user: localStorage.getItem('user') || '', authMode: '', showPass: false, authPass2: '', authName: '', authPass: '', authMsg: '',
+      user: localStorage.getItem('user') || '', toast: '', 
       board: [], boardKind: '', peeked: {},
       menu: true, pick: 'sudoku', pickSize: 9, pickLevel: null, genSdSize: 9,
       games: [{ id: 'sudoku', name: 'Sudoku', icon: '🔢', desc: 'Điền số không trùng' },
@@ -57,6 +57,9 @@ createApp({
     padDigits() { return this.kind === 'kakuro' ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : Array.from({ length: this.sdSize }, (_, i) => i + 1); },
   },
   async mounted() {
+    this.toast = sessionStorage.getItem('toast') || '';
+    sessionStorage.removeItem('toast');
+    setTimeout(() => { this.toast = ''; }, 4000);
     window.addEventListener('online', () => { this.offline = false; });
     window.addEventListener('offline', () => { this.offline = true; });
     setInterval(() => { this.now = Date.now(); }, 500);
@@ -245,33 +248,13 @@ createApp({
         seconds: secs, level: this.level, hints: this.hints, solved: true }).catch(() => {});
       this.solution = null;
     },
-    openAuth(mode) { this.authMode = mode; this.authMsg = ''; this.authPass = this.authPass2 = ''; this.showPass = false; },
-    async submitAuth() {
-      this.authMsg = '';
-      const reg = this.authMode === 'register';
-      if (!/^\w{3,20}$/.test(this.authName)) { this.authMsg = 'Tên đăng nhập cần 3–20 ký tự: chữ không dấu, số hoặc _.'; return; }
-      if (this.authPass.length < 8) { this.authMsg = 'Mật khẩu cần ít nhất 8 ký tự.'; return; }
-      if (reg && this.authPass !== this.authPass2) { this.authMsg = 'Hai mật khẩu chưa giống nhau.'; return; }
-      this.busy = true;
-      try {
-        const r = await api(reg ? '/api/register' : '/api/login', { name: this.authName, password: this.authPass });
-        localStorage.setItem('token', r.token); localStorage.setItem('user', r.name);
-        this.user = this.player = r.name; this.savePlayer(); this.history = []; this.stats = [];
-        this.authPass = this.authPass2 = ''; this.authMode = '';
-      } catch (e) {
-        if (e instanceof TypeError) this.authMsg = 'Không kết nối được máy chủ. Hãy kiểm tra uvicorn đang chạy.';
-        else if (e.message === 'Not Found') this.authMsg = 'Máy chủ đang chạy bản cũ. Hãy chép thư mục service rồi khởi động lại uvicorn.';
-        else this.authMsg = e.message;
-      }
-      this.busy = false;
-    },
     async signOut() {
       try { await api('/api/logout', {}); } catch (e) { /* vẫn đăng xuất trên máy */ }
       localStorage.removeItem('token'); localStorage.removeItem('user');
       this.user = ''; this.player = 'khach'; this.savePlayer(); this.history = []; this.stats = [];
     },
     async openRank() {
-      this.menu = false; this.authMode = ''; this.tab = 'rank';
+      this.menu = false; this.tab = 'rank';
       try { this.board = (await api(`/api/leaderboard?kind=${this.boardKind}`)).items; } catch (e) { this.say(e.message, 'err'); }
     },
     savePlayer() { localStorage.setItem('player', this.player); },
@@ -379,6 +362,11 @@ createApp({
     },
     manual() { this.savePlayer(); this.kind = this.pick; this.loadExample(); this.tab = 'play'; this.menu = false; },
     async doGenerate() {
+      this.msg = '';
+      if (this.genKind !== 'sudoku') {
+        const [lo, hi] = this.genKind === 'nonogram' ? [3, 15] : [5, 10];
+        if (!Number.isInteger(this.genSize) || this.genSize < lo || this.genSize > hi) { this.say(`Cỡ phải từ ${lo} đến ${hi}.`, 'err'); return; }
+      }
       this.busy = true;
       try {
         const body = { kind: this.genKind, level: this.genKind === 'sudoku' ? this.genLevel : null,

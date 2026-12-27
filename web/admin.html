@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quản trị · PuzzleSAT</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><img src="icon.svg" alt=""><div><h1>PuzzleSAT</h1><p>Giải, gợi ý và sinh câu đố logic</p></div></header>
+<main><section class="card">
+  <h2>Quản lý người dùng</h2>
+  <p id="info">Đang tải…</p>
+  <table class="cmp"><thead><tr><th>Tài khoản</th><th>Số ván</th><th>Phiên đang mở</th><th></th></tr></thead><tbody></tbody></table>
+  <p><a href="./">Về trang chơi</a> · <a href="login.html">Đăng nhập</a></p>
+</section></main>
+<script>
+const headers = { 'X-Token': localStorage.getItem('token') || '' };
+const info = document.getElementById('info'), body = document.querySelector('tbody');
+async function load() {
+  const r = await fetch('/api/admin/users', { headers });
+  if (!r.ok) { info.textContent = r.status === 403 ? 'Trang này chỉ dành cho quản trị viên. Hãy đăng nhập bằng tài khoản quản trị.' : `Lỗi máy chủ (mã ${r.status}).`; return; }
+  const { users } = await r.json();
+  info.textContent = `${users.length} tài khoản`;
+  body.replaceChildren(...users.map((u) => {
+    const tr = document.createElement('tr');
+    for (const v of [u.name, u.games, u.sessions]) tr.insertCell().textContent = v;
+    const cell = tr.insertCell();
+    if (!u.admin) {
+      const b = cell.appendChild(document.createElement('button'));
+      b.textContent = 'Xoá';
+      b.onclick = async () => {
+        if (b.textContent === 'Xoá') { b.textContent = 'Bấm lần nữa để xoá'; return; }
+        await fetch('/api/admin/users/' + encodeURIComponent(u.name), { method: 'DELETE', headers });
+        load();
+      };
+    }
+    return tr;
+  }));
+}
+load();
+</script>
+</body>
+</html>

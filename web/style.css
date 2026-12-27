@@ -181,3 +181,5 @@ main { animation:rise .2s ease-out; }
 .auth form label.check { flex-direction:row; align-items:center; font-weight:400; }
 .auth small { margin-top:-6px; color:#555f91; }
 .auth a { color:var(--blue); font-weight:700; }
+.toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:11; background:#0f7b52; color:#fff; font-weight:700; padding:12px 20px; border-radius:99px; box-shadow:0 6px 20px #0004; width:max-content; max-width:92vw; }
+a.btn { display:inline-block; text-decoration:none; color:var(--ink); font-weight:600; padding:7px 12px; border-radius:10px; border:1.5px solid var(--soft); background:#fff; }

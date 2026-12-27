@@ -22,26 +22,9 @@
   <div class="account">
     <button @click="openRank">🏆 Xếp hạng</button>
     <template v-if="user"><span>👤 {{ user }}</span><button @click="signOut">Đăng xuất</button></template>
-    <template v-else><button @click="openAuth('login')">Đăng nhập</button><button class="reg" @click="openAuth('register')">Đăng ký</button></template>
+    <template v-else><a class="btn" href="login.html">Đăng nhập</a><a class="btn" href="register.html">Đăng ký</a></template>
   </div>
-  <section class="card auth" v-if="authMode">
-    <h2>{{ authMode==='login' ? 'Đăng nhập' : 'Tạo tài khoản' }}</h2>
-    <form @submit.prevent="submitAuth" :key="authMode">
-      <label>Tên đăng nhập<input v-model.trim="authName" autocomplete="username" maxlength="20" required></label>
-      <small v-if="authMode==='register'">3–20 ký tự: chữ không dấu, số hoặc dấu _</small>
-      <label>Mật khẩu<input :type="showPass ? 'text' : 'password'" v-model="authPass" :autocomplete="authMode==='login' ? 'current-password' : 'new-password'" maxlength="72" required></label>
-      <small v-if="authMode==='register'">Ít nhất 8 ký tự</small>
-      <label v-if="authMode==='register'">Nhập lại mật khẩu<input :type="showPass ? 'text' : 'password'" v-model="authPass2" autocomplete="new-password" maxlength="72" required></label>
-      <label class="check"><input type="checkbox" v-model="showPass"> Hiện mật khẩu</label>
-      <div class="msg err" role="alert" v-if="authMsg">{{ authMsg }}</div>
-      <button type="submit" class="primary" :disabled="busy">{{ authMode==='login' ? 'Đăng nhập' : 'Đăng ký' }}</button>
-    </form>
-    <p v-if="authMode==='login'">Chưa có tài khoản? <a href="#" @click.prevent="openAuth('register')">Đăng ký</a></p>
-    <p v-else>Đã có tài khoản? <a href="#" @click.prevent="openAuth('login')">Đăng nhập</a></p>
-    <button @click="authMode=''">Quay lại, chơi như khách</button>
-  </section>
-
-  <template v-if="!authMode">
+  <div class="toast" role="status" v-if="toast">{{ toast }}</div>
   <section class="card menu" v-if="menu">
     <h2>Chọn trò chơi</h2>
     <div class="games">
@@ -210,11 +193,12 @@
             <option :value="3">3 – lặp hai mức</option>
           </select>
         </label>
-        <label v-else>Cỡ <input type="number" v-model.number="genSize" min="5" max="15"></label>
+        <label v-else>Cỡ ({{ genKind==='nonogram' ? '3–15' : '5–10' }}) <input type="number" v-model.number="genSize" :min="genKind==='nonogram' ? 3 : 5" :max="genKind==='nonogram' ? 15 : 10"></label>
         <label>Hạt giống <input type="number" v-model.number="genSeed" placeholder="ngẫu nhiên"></label>
         <button class="primary" @click="doGenerate" :disabled="busy">Sinh</button>
       </div>
       <p class="hint-txt">Mỗi câu đố sinh ra được kiểm tra duy nhất lời giải; Sudoku là tối tiểu theo bao hàm (bỏ bất kỳ gợi ý nào sẽ mất tính duy nhất).</p>
+      <div class="msg err" role="alert" v-if="msg && msgKind==='err'">{{ msg }}</div>
     </div>
   </main>
 
@@ -255,9 +239,9 @@
     </div>
   </main>
 
-  </template>
+  
 
-  <footer>Bài tập lớn Toán rời rạc – Đề tài 03. Lõi: mã hóa CNF, DPLL, quay lui MRV, dancing links.</footer>
+  <footer>Bài tập lớn Toán rời rạc – Đề tài 03. Lõi: mã hóa CNF, DPLL, quay lui MRV, dancing links. <a href="admin.html">Quản trị</a></footer>
 </div>
 <script src="vue.global.prod.js"></script>
 <script src="solver.js"></script>
