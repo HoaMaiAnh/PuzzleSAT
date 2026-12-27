@@ -1,6 +1,7 @@
 /* Giao diện PuzzleSAT (lớp iii, R2). Vue 3 bản đóng gói sẵn, không cần Internet. */
 const { createApp } = Vue;
 // [điểm mỗi ô đúng, điểm trừ mỗi lần sai] – phải khớp service/ranking.py
+const MAX_ERRORS = 3;
 const POINTS = { sudoku: [10, 5], kakuro: [15, 5], nonogram: [5, 5], starbattle: [30, 10] };
 const SYM = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -34,7 +35,7 @@ createApp({
         { id: 'starbattle', name: 'Star Battle', icon: '⭐', desc: 'Đặt sao theo vùng' },
         { id: 'kakuro', name: 'Kakuro', icon: '➕', desc: 'Ô chữ bằng phép cộng' }],
       tab: 'play', kind: 'sudoku', mode: 'edit', offline: !navigator.onLine, busy: false,
-      msg: '', msgKind: '', marks: {}, good: 0, bad: 0, seen: {}, final: null, pending: {}, cmpRows: [], shown: null, diff: [], wrong: [], hintCell: null,
+      msg: '', msgKind: '', over: false, marks: {}, good: 0, bad: 0, seen: {}, final: null, pending: {}, cmpRows: [], shown: null, diff: [], wrong: [], hintCell: null,
       // Sudoku
       sdSize: 9, sd: empty(9, 9), play: empty(9, 9), sel: null,
       // Nonogram
@@ -78,7 +79,7 @@ createApp({
     sym(v) { return SYM[v - 1] || ''; },
     clearScore() {
       Object.values(this.pending).forEach(clearTimeout);
-      this.marks = {}; this.good = 0; this.bad = 0; this.seen = {}; this.final = null; this.pending = {};
+      this.marks = {}; this.good = 0; this.bad = 0; this.seen = {}; this.final = null; this.pending = {}; this.over = false;
     },
     // Chấm một ô: đúng thì xanh và cộng điểm (mỗi ô một lần), sai thì đỏ và trừ điểm.
     judge(r, c) {
@@ -93,8 +94,32 @@ createApp({
       const id = ok ? key : `${key}:${v}`;
       if (this.seen[id]) return;
       this.seen[id] = true;
-      if (!ok) this.bad++;
+      if (!ok) { this.bad++; if (this.bad >= MAX_ERRORS) { this.submit(true); return; } }
       else if (!binary || v === 1) this.good++; // dấu ✕ đúng không cộng điểm
+    },
+    // Nộp bài: chốt điểm các ô đã đúng, kể cả khi chưa giải xong.
+    submit(outOfLives = false) {
+      if (this.over || this.mode !== 'play') return;
+      if (!this.solution || this.peeked[JSON.stringify(this.puzzleDict())]) { this.say('Ván này không tính điểm (đã xem lời giải hoặc đã nộp). Hãy chơi đề mới.', 'warn'); return; }
+      if (!outOfLives) Object.keys(this.pending).forEach((k) => this.judge(...k.split(',').map(Number)));
+      if (this.over) return;
+      if (!outOfLives && !this.good) { this.say('Chưa có ô đúng nào để nộp.', 'warn'); return; }
+      this.over = true;
+      Object.values(this.pending).forEach(clearTimeout); this.pending = {};
+      this.final = this.points;
+      const head = outOfLives ? `Hết ${MAX_ERRORS} lượt sai, ván kết thúc.` : 'Đã nộp bài.';
+      this.save(false, `${head} <b>${this.final} điểm</b> (${this.good} ô đúng, ${this.bad} lần sai).`);
+    },
+    async save(solved, text) {
+      const body = { player: this.user || this.player, kind: this.kind, puzzle: JSON.stringify(this.puzzleDict()),
+        seconds: (Date.now() - this.t0) / 1000, level: this.level, hints: this.hints, mistakes: this.bad, solved,
+        correct: solved ? null : this.good };
+      this.solution = null; this.over = true;
+      if (!solved && !this.good) { this.say(`${text} Chưa có điểm để lưu.`, 'warn'); return; }
+      try {
+        await api('/api/history', body);
+        this.say(`${text} ${this.user ? 'Đã lưu, bấm 🏆 Xếp hạng để xem tổng điểm.' : 'Bạn đang chơi khách nên không lên bảng xếp hạng.'}`, 'ok');
+      } catch (e) { this.say(`${text} Không lưu được: ${e.message}`, 'err'); }
     },
     say(html, kind = '') { this.msg = html; this.msgKind = kind; },
     // ------------------------------------------------------------ tải ví dụ / dựng câu đố
@@ -185,7 +210,7 @@ createApp({
         borderRightWidth: c === this.sdSize - 1 ? '2px' : '1px', borderBottomWidth: r === this.sdSize - 1 ? '2px' : '1px' };
     },
     enter(d) {
-      if (!this.sel) return;
+      if (!this.sel || (this.over && this.mode === 'play')) return;
       const [r, c] = this.sel;
       if (this.kind === 'sudoku' && this.mode === 'edit') { this.sd[r][c] = d; this.shown = null; this.diff = []; return; }
       if (this.kind === 'sudoku' && this.sd[r][c]) return;
@@ -201,7 +226,7 @@ createApp({
         good: this.marks[`${r},${c}`] === 'good', bad: this.marks[`${r},${c}`] === 'bad', diff: this.isIn(this.diff, r, c), wrong: this.isIn(this.wrong, r, c), hint: this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c };
     },
     tapBinary(r, c) {
-      if (this.mode === 'edit') return;
+      if (this.mode === 'edit' || this.over) return;
       this.play[r][c] = (this.play[r][c] + 1) % 3; this.wrong = []; this.hintCell = null;
       // Chờ một chút vì mỗi lần chạm đổi trạng thái (tô → ✕ → trống), tránh chấm nhầm khi đang đổi.
       const key = `${r},${c}`;
@@ -285,9 +310,7 @@ createApp({
       const bonus = Math.round(this.good * p * Math.max(0, 300 - secs) / 300) + 20 * (this.level || 0);
       this.final = Math.max(1, this.good * p + bonus - this.bad * q - this.hints * 20);
       this.say(`🎉 Hoàn thành trong ${secs.toFixed(1)} giây: <b>${this.final} điểm</b> (${this.good} ô đúng, ${this.bad} lần sai, ${this.hints} gợi ý, thưởng ${bonus}).`, 'ok');
-      api('/api/history', { mistakes: this.bad, player: this.player, kind: this.kind, puzzle: JSON.stringify(this.puzzleDict()),
-        seconds: secs, level: this.level, hints: this.hints, solved: true }).catch(() => {});
-      this.solution = null;
+      this.save(true, `🎉 Hoàn thành trong ${secs.toFixed(1)} giây: <b>${this.final} điểm</b>.`);
     },
     async signOut() {
       try { await api('/api/logout', {}); } catch (e) { /* vẫn đăng xuất trên máy */ }
