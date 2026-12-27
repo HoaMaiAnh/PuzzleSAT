@@ -31,3 +31,15 @@ def test_leaderboard_counts_each_puzzle_once(tmp_path, monkeypatch):
     c.post("/api/history", json={**game, "player": "khach"})
     items = c.get("/api/leaderboard").json()["items"]
     assert items == [{"name": "lan_1", "points": 30, "games": 1, "high": 30}]
+
+
+def test_admin_manages_users(tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "DB", tmp_path / "c.db")
+    monkeypatch.setenv("PUZZLESAT_ADMIN", "boss")
+    c = TestClient(service.app)
+    boss, user = (c.post("/api/register", json={"name": n, "password": "matkhau123"}).json()["token"] for n in ("boss", "user_1"))
+    assert c.get("/api/admin/users", headers={"X-Token": user}).status_code == 403
+    assert len(c.get("/api/admin/users", headers={"X-Token": boss}).json()["users"]) == 2
+    assert c.delete("/api/admin/users/boss", headers={"X-Token": boss}).status_code == 400
+    assert c.delete("/api/admin/users/user_1", headers={"X-Token": boss}).status_code == 200
+    assert len(c.get("/api/admin/users", headers={"X-Token": boss}).json()["users"]) == 1
