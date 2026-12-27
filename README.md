@@ -85,7 +85,7 @@ Các loại câu đố được hỗ trợ
   </tr>
   <tr>
     <td align="center" width="50%">
-     <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/starbattle.webp">
+     <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/star-battle.webp">
       <br/><strong>Star Battle</strong>
       <br/>Đặt sao theo các quy tắc hàng, cột và vùng.
     </td>
