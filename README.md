@@ -69,7 +69,6 @@ PuzzleSAT là bài tập lớn học phần **Toán rời rạc – Đề tài 0
 
 ## Giao diện
 
-Các loại câu đố được hỗ trợ
 <table>
   <tr>
     <td align="center" width="50%">
@@ -85,13 +84,14 @@ Các loại câu đố được hỗ trợ
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/star-battle.png"
-           width="100%"
-           alt="Giao diện minh họa Star Battle"/>
-      <br/>
-      <strong>Star Battle</strong>
-      <br/>
-      Đặt sao theo các quy tắc hàng, cột và vùng.
+      <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/star-battle.webp">
+      <br/><strong>Star Battle</strong>
+      <br/>Đặt sao theo các quy tắc hàng, cột và vùng.
+    </td>
+    <td align="center" width="50%">
+      <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/kakuro.webp">
+      <br/><strong>Kakuro</strong>
+      <br/>Điền chữ số sao cho các tổng gợi ý được thỏa mãn.
     </td>
   </tr>
 </table>
