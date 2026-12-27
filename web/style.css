@@ -48,6 +48,10 @@ label.file input { position:absolute; inset:0; opacity:0; }
 td.sel { background:#fff0a8 !important; }
 td.diff { box-shadow:inset 0 0 0 3px #f59e0b; }
 td.wrong { background:#ffc4c4 !important; }
+td.good { background:#c9f2dc !important; box-shadow:inset 0 0 0 3px #12b886; }
+td.fill.good { background:#1f2461 !important; }
+td.bad { background:#ffc4c4 !important; color:#c92a2a !important; box-shadow:inset 0 0 0 3px #e03131; }
+.score { font-weight:800; border:2px solid #1f2461; border-radius:99px; padding:3px 12px; }
 td.hint { box-shadow:inset 0 0 0 4px #12b886; }
 .nono td { width:min(8vw,30px); height:min(8vw,30px); }
 .nono td.fill { background:var(--ink); }

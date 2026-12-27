@@ -1,5 +1,7 @@
 /* Giao diện PuzzleSAT (lớp iii, R2). Vue 3 bản đóng gói sẵn, không cần Internet. */
 const { createApp } = Vue;
+// [điểm mỗi ô đúng, điểm trừ mỗi lần sai] – phải khớp service/ranking.py
+const POINTS = { sudoku: [10, 5], kakuro: [15, 5], nonogram: [5, 5], starbattle: [30, 10] };
 const SYM = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const COLORS = ['#f4cccc', '#d9ead3', '#cfe2f3', '#fff2cc', '#d9d2e9', '#fce5cd', '#d0e0e3', '#ead1dc',
@@ -32,7 +34,7 @@ createApp({
         { id: 'starbattle', name: 'Star Battle', icon: '⭐', desc: 'Đặt sao theo vùng' },
         { id: 'kakuro', name: 'Kakuro', icon: '➕', desc: 'Ô chữ bằng phép cộng' }],
       tab: 'play', kind: 'sudoku', mode: 'edit', offline: !navigator.onLine, busy: false,
-      msg: '', msgKind: '', cmpRows: [], shown: null, diff: [], wrong: [], hintCell: null,
+      msg: '', msgKind: '', marks: {}, good: 0, bad: 0, seen: {}, final: null, pending: {}, cmpRows: [], shown: null, diff: [], wrong: [], hintCell: null,
       // Sudoku
       sdSize: 9, sd: empty(9, 9), play: empty(9, 9), sel: null,
       // Nonogram
@@ -50,6 +52,11 @@ createApp({
     };
   },
   computed: {
+    points() {
+      if (this.final !== null) return this.final;
+      const [p, q] = POINTS[this.kind];
+      return Math.max(0, this.good * p - this.bad * q - this.hints * 20);
+    },
     clock() {
       const s = Math.max(0, Math.floor((this.now - this.t0) / 1000));
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -69,6 +76,26 @@ createApp({
   },
   methods: {
     sym(v) { return SYM[v - 1] || ''; },
+    clearScore() {
+      Object.values(this.pending).forEach(clearTimeout);
+      this.marks = {}; this.good = 0; this.bad = 0; this.seen = {}; this.final = null; this.pending = {};
+    },
+    // Chấm một ô: đúng thì xanh và cộng điểm (mỗi ô một lần), sai thì đỏ và trừ điểm.
+    judge(r, c) {
+      const key = `${r},${c}`;
+      clearTimeout(this.pending[key]); delete this.pending[key];
+      const v = this.play[r][c];
+      if (!v || !this.solution || this.mode !== 'play' || this.peeked[JSON.stringify(this.puzzleDict())]) return;
+      const S = this.solution[r][c];
+      const binary = this.kind === 'nonogram' || this.kind === 'starbattle';
+      const ok = binary ? (v === 1) === (S === 1) : v === S;
+      this.marks[key] = ok ? 'good' : 'bad';
+      const id = ok ? key : `${key}:${v}`;
+      if (this.seen[id]) return;
+      this.seen[id] = true;
+      if (!ok) this.bad++;
+      else if (!binary || v === 1) this.good++; // dấu ✕ đúng không cộng điểm
+    },
     say(html, kind = '') { this.msg = html; this.msgKind = kind; },
     // ------------------------------------------------------------ tải ví dụ / dựng câu đố
     loadExample() {
@@ -90,6 +117,7 @@ createApp({
       }
     },
     reset() {
+      this.clearScore();
       this.shown = null; this.diff = []; this.wrong = []; this.hintCell = null; this.cmpRows = [];
       this.msg = ''; this.sel = null; this.mode = 'edit'; this.solution = null; this.hints = 0; this.level = null;
     },
@@ -148,7 +176,7 @@ createApp({
     // ------------------------------------------------------------ tương tác bảng
     cellClass(r, c) {
       const s = this.sel && this.sel[0] === r && this.sel[1] === c;
-      return { sel: s, diff: this.isIn(this.diff, r, c), wrong: this.isIn(this.wrong, r, c), hint: this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c };
+      return { sel: s, good: this.marks[`${r},${c}`] === 'good', bad: this.marks[`${r},${c}`] === 'bad', diff: this.isIn(this.diff, r, c), wrong: this.isIn(this.wrong, r, c), hint: this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c };
     },
     isIn(list, r, c) { return list.some((x) => x[0] === r && x[1] === c); },
     boxBorder(r, c) {
@@ -162,17 +190,24 @@ createApp({
       if (this.kind === 'sudoku' && this.mode === 'edit') { this.sd[r][c] = d; this.shown = null; this.diff = []; return; }
       if (this.kind === 'sudoku' && this.sd[r][c]) return;
       this.play[r][c] = d; this.wrong = []; this.hintCell = null;
+      delete this.marks[`${r},${c}`];
+      this.judge(r, c);
       this.checkWin();
     },
     binClass(r, c) {
       const v = (this.play[r] || [])[c];
       const s = this.shown && this.shown[r] ? this.shown[r][c] : 0;
       return { fill: v === 1 || (!v && s === 1 && this.kind === 'nonogram'), cross: v === 2, sol: !v && s === 1,
-        diff: this.isIn(this.diff, r, c), wrong: this.isIn(this.wrong, r, c), hint: this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c };
+        good: this.marks[`${r},${c}`] === 'good', bad: this.marks[`${r},${c}`] === 'bad', diff: this.isIn(this.diff, r, c), wrong: this.isIn(this.wrong, r, c), hint: this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c };
     },
     tapBinary(r, c) {
       if (this.mode === 'edit') return;
-      this.play[r][c] = (this.play[r][c] + 1) % 3; this.wrong = []; this.hintCell = null; this.checkWin();
+      this.play[r][c] = (this.play[r][c] + 1) % 3; this.wrong = []; this.hintCell = null;
+      // Chờ một chút vì mỗi lần chạm đổi trạng thái (tô → ✕ → trống), tránh chấm nhầm khi đang đổi.
+      const key = `${r},${c}`;
+      delete this.marks[key]; clearTimeout(this.pending[key]);
+      this.pending[key] = setTimeout(() => this.judge(r, c), 900);
+      this.checkWin();
     },
     starAt(r, c) { return this.play[r][c] === 1 || (this.shown && this.shown[r][c] === 1 && !this.play[r][c]); },
     starStyle(r, c) {
@@ -187,7 +222,7 @@ createApp({
     kakClass(r, c) {
       const t = this.kk[r][c];
       return { black: t === '#', clue: t.includes('\\'), white: t === '.', sel: this.sel && this.sel[0] === r && this.sel[1] === c,
-        diff: this.isIn(this.diff, r, c), wrong: this.isIn(this.wrong, r, c), hint: this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c };
+        good: this.marks[`${r},${c}`] === 'good', bad: this.marks[`${r},${c}`] === 'bad', diff: this.isIn(this.diff, r, c), wrong: this.isIn(this.wrong, r, c), hint: this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c };
     },
     tapKakuro(r, c) {
       const t = this.kk[r][c];
@@ -218,6 +253,7 @@ createApp({
     },
     // ------------------------------------------------------------ ván chơi, thời gian, lịch sử
     async startPlay() {
+      this.clearScore();
       this.mode = 'play'; this.shown = null; this.diff = []; this.wrong = [];
       this.play = empty(this.play.length || this.sd.length, (this.play[0] || this.sd[0]).length);
       if (this.kind === 'sudoku') this.play = empty(this.sdSize, this.sdSize);
@@ -242,9 +278,14 @@ createApp({
       }
       if (!done) return;
       const secs = (Date.now() - this.t0) / 1000;
+      Object.keys(this.pending).forEach((k) => this.judge(...k.split(',').map(Number)));
       this.say(`🎉 Hoàn thành trong ${secs.toFixed(1)} giây (${this.hints} gợi ý).`, 'ok');
       if (this.peeked[JSON.stringify(this.puzzleDict())]) { this.say('Hoàn thành! Đề này đã xem lời giải nên không tính điểm.', 'warn'); this.solution = null; return; }
-      api('/api/history', { player: this.player, kind: this.kind, puzzle: JSON.stringify(this.puzzleDict()),
+      const [p, q] = POINTS[this.kind];
+      const bonus = Math.round(this.good * p * Math.max(0, 300 - secs) / 300) + 20 * (this.level || 0);
+      this.final = Math.max(1, this.good * p + bonus - this.bad * q - this.hints * 20);
+      this.say(`🎉 Hoàn thành trong ${secs.toFixed(1)} giây: <b>${this.final} điểm</b> (${this.good} ô đúng, ${this.bad} lần sai, ${this.hints} gợi ý, thưởng ${bonus}).`, 'ok');
+      api('/api/history', { mistakes: this.bad, player: this.player, kind: this.kind, puzzle: JSON.stringify(this.puzzleDict()),
         seconds: secs, level: this.level, hints: this.hints, solved: true }).catch(() => {});
       this.solution = null;
     },

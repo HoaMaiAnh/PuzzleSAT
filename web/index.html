@@ -68,6 +68,7 @@
         <button :class="{on: mode==='play'}" @click="startPlay">Chơi</button>
       </div>
       <span class="timer" v-if="mode==='play'">⏱ {{ clock }}</span>
+      <span class="score" v-if="mode==='play'">{{ points }} điểm · {{ bad }} lỗi</span>
     </div>
 
     <!-- công cụ nhập đề theo loại -->
@@ -235,7 +236,7 @@
         <tr v-for="(p,i) in board" :key="p.name" :class="{me: p.name===user}"><td>{{ ['🥇','🥈','🥉'][i] || i+1 }}</td><td>{{ p.name }}</td><td><b>{{ p.points }}</b></td><td>{{ p.high }}</td><td>{{ p.games }}</td></tr>
       </table>
       <p v-else>Chưa có điểm. Đăng nhập rồi giải xong một đề để lên bảng.</p>
-      <p class="hint-txt">Điểm mỗi đề = cấp độ × số ô, giải nhanh được thưởng thêm, mỗi gợi ý trừ 20. Xem lời giải thì không tính.</p>
+      <p class="hint-txt">Ô đúng: Sudoku +10, Kakuro +15, Nonogram +5, Star Battle +30. Ô sai: trừ 5 (Star Battle trừ 10), mỗi gợi ý trừ 20. Giải nhanh và đề khó được thưởng thêm. Xem lời giải thì không tính.</p>
     </div>
   </main>
 
