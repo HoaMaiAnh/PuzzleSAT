@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -20,6 +20,7 @@ from puzzlesat.inference import LEVEL_NAMES, Reasoner, rate
 from puzzlesat.minclues import fewest_clues
 from puzzlesat.puzzles import Puzzle, PuzzleError, Sudoku, from_dict
 from puzzlesat.solve import diff_cells, solve
+from service import auth, ranking
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
@@ -240,18 +241,50 @@ def _db() -> sqlite3.Connection:
     return con
 
 
-@app.post("/api/history")
-def add_history(req: HistoryReq) -> dict[str, Any]:
+class AuthReq(BaseModel):
+    name: str = Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_]+$")
+    password: str = Field(min_length=8, max_length=72)
+
+
+@app.post("/api/register")
+def api_register(req: AuthReq) -> dict[str, str]:
     with closing(_db()) as con, con:
+        return auth.register(con, req.name, req.password)
+
+
+@app.post("/api/login")
+def api_login(req: AuthReq) -> dict[str, str]:
+    with closing(_db()) as con, con:
+        return auth.login(con, req.name, req.password)
+
+
+@app.post("/api/logout")
+def api_logout(x_token: str = Header("")) -> dict[str, bool]:
+    with closing(_db()) as con, con:
+        auth.logout(con, x_token)
+    return {"ok": True}
+
+
+@app.get("/api/leaderboard")
+def api_leaderboard(kind: str = "") -> dict[str, Any]:
+    with closing(_db()) as con:
+        return {"items": ranking.leaderboard(con, kind)}
+
+
+@app.post("/api/history")
+def add_history(req: HistoryReq, x_token: str = Header("")) -> dict[str, Any]:
+    with closing(_db()) as con, con:
+        player = auth.check_owner(con, req.player, x_token)
         cur = con.execute(
             "INSERT INTO history(player, kind, puzzle, seconds, level, hints, solved, at) VALUES (?,?,?,?,?,?,?,?)",
-            (req.player, req.kind, req.puzzle, req.seconds, req.level, req.hints, int(req.solved), time.time()))
+            (player, req.kind, req.puzzle, req.seconds, req.level, req.hints, int(req.solved), time.time()))
         return {"id": cur.lastrowid}
 
 
 @app.get("/api/history")
-def get_history(player: str, limit: int = 50) -> dict[str, Any]:
+def get_history(player: str, limit: int = 50, x_token: str = Header("")) -> dict[str, Any]:
     with closing(_db()) as con:
+        player = auth.check_owner(con, player, x_token)
         rows = con.execute(
             "SELECT id, kind, puzzle, seconds, level, hints, solved, at FROM history WHERE player=? "
             "ORDER BY at DESC LIMIT ?", (player, max(1, min(500, limit)))).fetchall()
@@ -260,8 +293,9 @@ def get_history(player: str, limit: int = 50) -> dict[str, Any]:
 
 
 @app.get("/api/stats")
-def get_stats(player: str) -> dict[str, Any]:
+def get_stats(player: str, x_token: str = Header("")) -> dict[str, Any]:
     with closing(_db()) as con:
+        player = auth.check_owner(con, player, x_token)
         rows = con.execute(
             "SELECT kind, level, COUNT(*), AVG(seconds), MIN(seconds), SUM(solved) FROM history "
             "WHERE player=? GROUP BY kind, level ORDER BY kind, level", (player,)).fetchall()
