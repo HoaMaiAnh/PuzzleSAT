@@ -75,9 +75,6 @@ PuzzleSAT là bài tập lớn học phần **Toán rời rạc – Đề tài 0
   <br />
   <sub>Giao diện minh họa chức năng Sudoku và giải thích gợi ý.</sub>
 </div>
-
-<br />
-
 <div align="center">
   <p><strong>Các loại câu đố được hỗ trợ</strong></p>
   <img src="report/fig/ui_kinds.png" width="100%" alt="Giao diện PuzzleSAT cho Sudoku, Star Battle và Kakuro" />
