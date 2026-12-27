@@ -45,14 +45,19 @@ def score(kind: str, level: int, cells: int, seconds: float, hints: int, mistake
 
 def leaderboard(con: sqlite3.Connection, kind: str, limit: int = 10) -> list[dict[str, Any]]:
     auth._tables(con)
-    sql = ("SELECT u.name, h.puzzle, h.seconds, h.hints, h.mistakes FROM history h JOIN users u ON u.name=h.player "
-           "WHERE h.solved=1 AND (?='' OR h.kind=?)")
+    sql = ("SELECT u.name, h.puzzle, h.seconds, h.hints, h.mistakes, h.solved, h.correct FROM history h JOIN users u ON u.name=h.player "
+           "WHERE (h.solved=1 OR h.correct>0) AND (?='' OR h.kind=?)")
     best: dict[tuple[str, str], int] = {}
-    for name, puzzle, seconds, hints, mistakes in con.execute(sql, (kind, kind)):
+    for name, puzzle, seconds, hints, mistakes, solved, correct in con.execute(sql, (kind, kind)):
         r = _rating(puzzle)
         if r is not None:
             key = (name, puzzle)
-            best[key] = max(best.get(key, 0), score(*r, seconds, max(0, hints), mistakes or 0))
+            if solved:
+                points = score(*r, seconds, max(0, hints), mistakes or 0)
+            else:  # nộp dở: chỉ tính ô đúng, không thưởng
+                plus, minus = POINTS[r[0]]
+                points = max(0, min(correct, r[2]) * plus - minus * (mistakes or 0) - 20 * max(0, hints))
+            best[key] = max(best.get(key, 0), points)
     total: dict[str, list[int]] = {}
     for (name, _), points in best.items():
         t = total.setdefault(name, [0, 0, 0])

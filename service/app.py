@@ -89,6 +89,7 @@ class HistoryReq(BaseModel):
     hints: int = 0
     mistakes: int = Field(0, ge=0, le=10000)
     solved: bool = True
+    correct: int | None = Field(None, ge=0, le=10000)
 
 
 # ------------------------------------------------------------------------- API
@@ -242,6 +243,8 @@ def _db() -> sqlite3.Connection:
         level INTEGER, hints INTEGER, solved INTEGER, at REAL)""")
     if "mistakes" not in [c[1] for c in con.execute("PRAGMA table_info(history)")]:
         con.execute("ALTER TABLE history ADD COLUMN mistakes INTEGER DEFAULT 0")
+    if "correct" not in [c[1] for c in con.execute("PRAGMA table_info(history)")]:
+        con.execute("ALTER TABLE history ADD COLUMN correct INTEGER")
     return con
 
 
@@ -296,8 +299,8 @@ def add_history(req: HistoryReq, x_token: str = Header("")) -> dict[str, Any]:
     with closing(_db()) as con, con:
         player = auth.check_owner(con, req.player, x_token)
         cur = con.execute(
-            "INSERT INTO history(player, kind, puzzle, seconds, level, hints, solved, at, mistakes) VALUES (?,?,?,?,?,?,?,?,?)",
-            (player, req.kind, req.puzzle, req.seconds, req.level, req.hints, int(req.solved), time.time(), req.mistakes))
+            "INSERT INTO history(player, kind, puzzle, seconds, level, hints, solved, at, mistakes, correct) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (player, req.kind, req.puzzle, req.seconds, req.level, req.hints, int(req.solved), time.time(), req.mistakes, req.correct))
         return {"id": cur.lastrowid}
 
 
