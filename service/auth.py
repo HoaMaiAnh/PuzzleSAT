@@ -69,6 +69,11 @@ def check_owner(con: sqlite3.Connection, player: str, token: str) -> str:
     return str(user[0])
 
 
+def has_account(con: sqlite3.Connection, name: str) -> bool:
+    _tables(con)
+    return con.execute("SELECT 1 FROM users WHERE name=?", (name,)).fetchone() is not None
+
+
 def require_admin(con: sqlite3.Connection, token: str) -> str:
     """Quản trị viên là tài khoản có tên trong biến môi trường ``PUZZLESAT_ADMIN``."""
     _tables(con)

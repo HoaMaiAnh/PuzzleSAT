@@ -298,6 +298,8 @@ def api_leaderboard(kind: str = "") -> dict[str, Any]:
 def add_history(req: HistoryReq, x_token: str = Header("")) -> dict[str, Any]:
     with closing(_db()) as con, con:
         player = auth.check_owner(con, req.player, x_token)
+        if x_token and not auth.has_account(con, player):
+            raise HTTPException(401, "Tài khoản không còn trên máy chủ. Hãy đăng xuất rồi đăng ký lại")
         cur = con.execute(
             "INSERT INTO history(player, kind, puzzle, seconds, level, hints, solved, at, mistakes, correct) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (player, req.kind, req.puzzle, req.seconds, req.level, req.hints, int(req.solved), time.time(), req.mistakes, req.correct))
@@ -309,10 +311,14 @@ def get_history(player: str, limit: int = 50, x_token: str = Header("")) -> dict
     with closing(_db()) as con:
         player = auth.check_owner(con, player, x_token)
         rows = con.execute(
-            "SELECT id, kind, puzzle, seconds, level, hints, solved, at FROM history WHERE player=? "
+            "SELECT id, kind, puzzle, seconds, level, hints, solved, at, mistakes, correct FROM history WHERE player=? "
             "ORDER BY at DESC LIMIT ?", (player, max(1, min(500, limit)))).fetchall()
-    keys = ["id", "kind", "puzzle", "seconds", "level", "hints", "solved", "at"]
-    return {"items": [dict(zip(keys, r, strict=True)) for r in rows]}
+    registered = auth.has_account(con, player)
+    keys = ["id", "kind", "puzzle", "seconds", "level", "hints", "solved", "at", "mistakes", "correct"]
+    items = [dict(zip(keys, r, strict=True)) for r in rows]
+    for it in items:
+        it["points"] = ranking.game_points(it["puzzle"], it["seconds"], it["hints"], it["mistakes"], it["solved"], it["correct"])
+    return {"items": items, "registered": registered}
 
 
 @app.get("/api/stats")
