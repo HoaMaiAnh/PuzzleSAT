@@ -7,24 +7,7 @@ tự cài đặt, gợi ý từng bước kèm lý do, kiểm tra nghiệm duy n
 gợi ý nhất và thống kê lịch sử giải.
 
 ## Chạy nhanh
-
-```bash
-pip install -r requirements.txt
-uvicorn service.app:app --port 8000
-# mở http://localhost:8000  (tài liệu API: http://localhost:8000/docs)
-```
-
-Hoặc bằng Docker:
-
-```bash
-docker build -t puzzlesat . && docker run -p 8000:8000 puzzlesat
-```
-
-Trên điện thoại, mở địa chỉ máy chủ rồi chọn “Thêm vào màn hình chính”. Bộ giải Sudoku JavaScript
-trong `web/solver.js` vẫn chạy khi mất mạng. Phần C (`puzzlesat/native/`) được biên dịch tự động
-bằng `cc` lần chạy đầu. Nếu máy không có trình biên dịch, chương trình dùng bản Python tương đương.
-Đặt `PUZZLESAT_NO_NATIVE=1` để tắt phần C, và `PUZZLESAT_DB` để đổi tệp SQLite lịch sử.
-
+> **Live Demo:** https://puzzlesat-1.onrender.com/
 ## Kiến trúc (R2)
 
 | Lớp | Thư mục | Nội dung |
@@ -75,16 +58,3 @@ giấy phép ghi trong `data/README.md`.
 | N2: 17 gợi ý | 11 / 20 lưới, giới hạn 15 phút/lưới (yêu cầu ≥ 10 trong 1 giờ); trung vị 310 s; cả 11 đề được PySAT xác nhận duy nhất |
 | R8 | MRV thuần 125 ms → thêm hidden single 0,80 ms → C 0,018 ms (trung vị) |
 | Lean 4 | `seqAMO_correct`, `seqAMO_length`, `unique_iff_block_unsat` |
-
-## Việc nhóm cần tự làm
-
-Hướng dẫn chi tiết và các bản mẫu nằm trong `docs/nop_bai/`.
-
-* **N1 Nonogram**: `python -m bench.fetch_webpbn --count 200` rồi `python -m bench.n1_nonogram`; cập nhật
-  mục “N1 phần Nonogram” trong báo cáo và slide Nonogram.
-* **N3**: làm theo `docs/nop_bai/n3_giao_thuc.md` (200 ảnh, ≥ 30 người chơi có phiếu đồng ý), chạy
-  `bench.n3_photos` và `bench.n3_players`, điền kết quả vào báo cáo và slide “Hạn chế”.
-* Gửi thư `docs/nop_bai/thu_giang_vien_pwa.md` hỏi về PWA.
-* Đưa mã lên GitHub theo `docs/nop_bai/huong_dan_git.md`: mỗi thành viên tự commit phần mình qua pull request.
-* Điền và ký `docs/nop_bai/phan_cong.md`; sửa `docs/nop_bai/khai_bao_ai.md` cho đúng thực tế; quay video theo
-  `docs/nop_bai/kich_ban_video.md`.
