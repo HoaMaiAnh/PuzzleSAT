@@ -18,4 +18,5 @@ RUN python -c "from puzzlesat import native; assert native.available()"
 
 ENV PUZZLESAT_DB=/data/puzzlesat.db
 ENV PYTHONUNBUFFERED=1
+RUN python -m pip install --no-cache-dir --break-system-packages uvicorn fastapi
 CMD ["sh", "-c", "python -m uvicorn service.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
