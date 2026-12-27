@@ -69,37 +69,33 @@ PuzzleSAT là bài tập lớn học phần **Toán rời rạc – Đề tài 0
 
 ## Giao diện
 
-<p align="center">
-  <strong>PuzzleSAT hỗ trợ bốn loại câu đố logic</strong><br />
-  <sub>Chọn loại trò chơi để khám phá cách mô hình hóa và giải bằng SAT.</sub>
-</p><table>
+Các loại câu đố được hỗ trợ
+<table>
   <tr>
     <td align="center" width="50%">
-      <img src="web/assets/sudoku.svg" width="100%" alt="Minh họa bảng Sudoku" /><br />
-      <h3>🔢 Sudoku</h3>
-      <sub>Điền chữ số sao cho mỗi hàng, cột và vùng chứa các số không lặp.</sub>
+      <img src="docs/screenshots/sudoku.webp" width="100%" alt="Giao diện minh họa Sudoku"/>
+      <br/><strong>Sudoku</strong>
+      <br/>Điền số thỏa mãn các ràng buộc hàng, cột và khối 3×3.
     </td>
     <td align="center" width="50%">
-      <img src="web/assets/nonogram.svg" width="100%" alt="Minh họa câu đố Nonogram" /><br />
-      <h3>🟩 Nonogram</h3>
-      <sub>Tô các ô theo gợi ý số ở hàng và cột để khám phá hình ẩn.</sub>
+      <img src="docs/screenshots/nonogram.webp" width="100%" alt="Giao diện minh họa Nonogram"/>
+      <br/><strong>Nonogram</strong>
+      <br/>Tô các ô dựa trên gợi ý số theo hàng và cột.
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="web/assets/starbattle.svg" width="100%" alt="Minh họa câu đố Star Battle" /><br />
-      <h3>⭐ Star Battle</h3>
-      <sub>Đặt sao theo quy tắc hàng, cột, vùng và khoảng cách giữa các sao.</sub>
+      <img src="docs/screenshots/star-battle.png" width="100%" alt="Giao diện minh họa Star Battle"/>
+      <br/><strong>Star Battle</strong>
+      <br/>Đặt sao theo các quy tắc hàng, cột và vùng.
     </td>
     <td align="center" width="50%">
-      <img src="web/assets/kakuro.svg" width="100%" alt="Minh họa câu đố Kakuro" /><br />
-      <h3>➕ Kakuro</h3>
-      <sub>Điền chữ số để đạt tổng gợi ý, không lặp số trong mỗi nhóm.</sub>
+      <img src="docs/screenshots/kakuro.webp" width="100%" alt="Giao diện minh họa Kakuro"/>
+      <br/><strong>Kakuro</strong>
+      <br/>Điền chữ số sao cho các tổng gợi ý được thỏa mãn.
     </td>
   </tr>
-</table><p align="center">
-  <sub>Hình minh họa được thiết kế riêng cho README; giao diện thao tác thực tế có thể khác tùy màn hình và trạng thái trò chơi.</sub>
-</p>
+</table>
 
 ## Kiến trúc
 
