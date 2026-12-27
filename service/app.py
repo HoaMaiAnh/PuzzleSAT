@@ -234,6 +234,7 @@ async def api_recognize(image: UploadFile = File(...), size: int = Form(9)) -> d
 
 
 def _db() -> sqlite3.Connection:
+    DB.parent.mkdir(parents=True, exist_ok=True)  # thư mục /data chưa có sẵn trên máy chủ
     con = sqlite3.connect(DB)
     con.execute("""CREATE TABLE IF NOT EXISTS history (
         id INTEGER PRIMARY KEY, player TEXT, kind TEXT, puzzle TEXT, seconds REAL,
