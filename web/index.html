@@ -9,6 +9,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="party.css">
 </head>
 <body>
 <div id="app" v-cloak>
@@ -18,12 +19,50 @@
     <span class="net" :class="{off: offline}">{{ offline ? 'ngoại tuyến' : 'trực tuyến' }}</span>
   </header>
 
-  <nav class="tabs">
+  <div class="account">
+    <button @click="openRank">🏆 Xếp hạng</button>
+    <template v-if="user"><span>👤 {{ user }}</span><button @click="signOut">Đăng xuất</button></template>
+    <button v-else @click="authOpen=!authOpen; authMsg=''">Đăng nhập / Đăng ký</button>
+  </div>
+  <section class="card menu" v-if="authOpen && !user">
+    <h2>Tài khoản</h2>
+    <div class="row"><label>Tên đăng nhập <input v-model.trim="authName" autocomplete="username" maxlength="20"></label></div>
+    <div class="row"><label>Mật khẩu <input type="password" v-model="authPass" autocomplete="current-password" maxlength="72" @keyup.enter="signIn('/api/login')"></label></div>
+    <div class="actions"><button class="primary" @click="signIn('/api/login')">Đăng nhập</button><button @click="signIn('/api/register')">Đăng ký</button></div>
+    <div class="msg err" v-if="authMsg">{{ authMsg }}</div>
+  </section>
+
+  <section class="card menu" v-if="menu">
+    <h2>Chọn trò chơi</h2>
+    <div class="games">
+      <button v-for="g in games" :key="g.id" :class="{on: pick===g.id}" @click="choose(g.id)"><b>{{ g.icon }}</b><strong>{{ g.name }}</strong><small>{{ g.desc }}</small></button>
+    </div>
+    <div class="row" v-if="pick!=='kakuro'">
+      <label>Kích thước
+        <select v-model.number="pickSize">
+          <option v-for="n in (pick==='sudoku' ? [4,9] : pick==='nonogram' ? [5,8,10,15] : [5,6,8,10])" :key="n" :value="n">{{ n }}×{{ n }}</option>
+        </select>
+      </label>
+      <label v-if="pick==='sudoku'">Độ khó
+        <select v-model="pickLevel"><option :value="null">Ngẫu nhiên</option><option :value="1">Dễ</option><option :value="2">Vừa</option><option :value="3">Khó</option></select>
+      </label>
+    </div>
+    <p class="hint-txt" v-else>Kakuro dùng đề mẫu có sẵn, chưa sinh đề mới được.</p>
+    <div class="row"><label>Tên người chơi <input v-model="player" maxlength="40" :disabled="!!user"></label></div>
+    <div class="actions">
+      <button class="primary" @click="startGame" :disabled="busy">{{ busy ? 'Đang tạo đề…' : 'Bắt đầu chơi' }}</button>
+      <button @click="manual" :disabled="busy">Tự nhập đề</button>
+    </div>
+    <div class="msg err" v-if="msgKind==='err' && msg">{{ msg }}</div>
+  </section>
+
+  <button class="home" v-if="!menu" @click="menu=true; msg=''; msgKind=''">☰ Menu chọn game</button>
+  <nav class="tabs" v-if="!menu">
     <button v-for="t in tabs" :key="t.id" :class="{on: tab===t.id}" @click="tab=t.id">{{ t.name }}</button>
   </nav>
 
   <!-- ======================= CHƠI / NHẬP ĐỀ ======================= -->
-  <main v-if="tab==='play'">
+  <main v-if="!menu && tab==='play'">
     <div class="row">
       <select v-model="kind" @change="loadExample">
         <option value="sudoku">Sudoku</option>
@@ -144,7 +183,7 @@
   </main>
 
   <!-- ======================= TẠO ĐỀ ======================= -->
-  <main v-if="tab==='gen'">
+  <main v-if="!menu && tab==='gen'">
     <div class="card">
       <h2>Sinh câu đố mới (lời giải duy nhất)</h2>
       <div class="row">
@@ -170,9 +209,9 @@
   </main>
 
   <!-- ======================= LỊCH SỬ ======================= -->
-  <main v-if="tab==='hist'">
+  <main v-if="!menu && tab==='hist'">
     <div class="card">
-      <label>Tên người chơi <input v-model="player" @change="savePlayer"></label>
+      <label>Tên người chơi <input v-model="player" @change="savePlayer" :disabled="!!user"></label>
       <button @click="loadHistory">Tải</button>
     </div>
     <div class="card" v-if="stats.length">
@@ -191,10 +230,26 @@
     </div>
   </main>
 
+  <main v-if="!menu && tab==='rank'">
+    <div class="card">
+      <h2>🏆 Bảng xếp hạng</h2>
+      <select v-model="boardKind" @change="openRank">
+        <option value="">Tất cả</option><option value="sudoku">Sudoku</option><option value="nonogram">Nonogram</option><option value="starbattle">Star Battle</option><option value="kakuro">Kakuro</option>
+      </select>
+      <table class="cmp" v-if="board.length">
+        <tr><th>Hạng</th><th>Người chơi</th><th>Tổng điểm</th><th>Điểm cao nhất</th><th>Số đề</th></tr>
+        <tr v-for="(p,i) in board" :key="p.name" :class="{me: p.name===user}"><td>{{ ['🥇','🥈','🥉'][i] || i+1 }}</td><td>{{ p.name }}</td><td><b>{{ p.points }}</b></td><td>{{ p.high }}</td><td>{{ p.games }}</td></tr>
+      </table>
+      <p v-else>Chưa có điểm. Đăng nhập rồi giải xong một đề để lên bảng.</p>
+      <p class="hint-txt">Điểm mỗi đề = cấp độ × số ô, giải nhanh được thưởng thêm, mỗi gợi ý trừ 20. Xem lời giải thì không tính.</p>
+    </div>
+  </main>
+
   <footer>Bài tập lớn Toán rời rạc – Đề tài 03. Lõi: mã hóa CNF, DPLL, quay lui MRV, dancing links.</footer>
 </div>
 <script src="vue.global.prod.js"></script>
 <script src="solver.js"></script>
 <script src="app.js"></script>
+<script src="party.js"></script>
 </body>
 </html>

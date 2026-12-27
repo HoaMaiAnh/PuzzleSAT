@@ -89,7 +89,7 @@ button:active:not(:disabled) { transform:translateY(2px) scale(.96); }
 button.primary:active:not(:disabled) { box-shadow:0 0 0 var(--ink); }
 .board td { transition:background-color .18s,box-shadow .18s,filter .15s; }
 @media (hover:hover) { .board td:hover { filter:brightness(.92); } }
-.entry,.sol,.star td span { display:inline-block; animation:pop .28s cubic-bezier(.3,1.6,.5,1) both; }
+.entry,span.sol,.star td span { display:inline-block; animation:pop .28s cubic-bezier(.3,1.6,.5,1) both; }
 .nono td.fill,.nono td.sol { animation:fill .25s ease-out both; }
 td.hint { animation:pulse .8s ease-in-out 3; }
 td.wrong { animation:shake .35s; }
@@ -135,3 +135,41 @@ main { animation:rise .2s ease-out; }
 .board td:nth-child(16) { --c:16; }
 .board .sol,.star td span,.nono td.sol { animation-delay:calc((var(--r,0) + var(--c,0)) * 30ms); }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+
+/* ---------- Màu cho bảng ---------- */
+.board td { --hue:calc((var(--r,0) + var(--c,0)) * 24); }
+/* Sudoku: mỗi khối một màu */
+.sudoku.n9 tr:nth-child(-n+3) td:nth-child(-n+3), .sudoku.n9 tr:nth-child(n+7) td:nth-child(n+7) { background:#ffe0ef; }
+.sudoku.n9 tr:nth-child(-n+3) td:nth-child(n+4):nth-child(-n+6), .sudoku.n9 tr:nth-child(n+7) td:nth-child(n+4):nth-child(-n+6) { background:#fff1c2; }
+.sudoku.n9 tr:nth-child(-n+3) td:nth-child(n+7), .sudoku.n9 tr:nth-child(n+7) td:nth-child(-n+3) { background:#d9f7e4; }
+.sudoku.n9 tr:nth-child(n+4):nth-child(-n+6) td:nth-child(-n+3) { background:#dceaff; }
+.sudoku.n9 tr:nth-child(n+4):nth-child(-n+6) td:nth-child(n+4):nth-child(-n+6) { background:#ecdfff; }
+.sudoku.n9 tr:nth-child(n+4):nth-child(-n+6) td:nth-child(n+7) { background:#ffe3cc; }
+.sudoku.n4 tr:nth-child(-n+2) td:nth-child(-n+2), .sudoku.n4 tr:nth-child(n+3) td:nth-child(n+3) { background:#ffe0ef; }
+.sudoku.n4 tr:nth-child(-n+2) td:nth-child(n+3), .sudoku.n4 tr:nth-child(n+3) td:nth-child(-n+2) { background:#dceaff; }
+.sudoku.n16 td { background:hsl(var(--hue) 90% 93%); }
+/* số người chơi và lời giải đổi màu theo đường chéo */
+.sudoku .sol, .sudoku .entry, .kakuro .sol, .kakuro .entry { color:hsl(calc(var(--hue) + 200) 80% 36%); font-weight:800; }
+/* Nonogram: tranh cầu vồng */
+.nono td:not(.fill):not(.sol) { background:hsl(var(--hue) 100% 96%); }
+.nono td.fill { background:hsl(var(--hue) 85% 52%); box-shadow:inset 0 0 0 2px #fff8; }
+.nono td.sol { background:hsl(var(--hue) 75% 64%); box-shadow:inset 0 0 0 2px #fff8; }
+/* Star Battle: vùng đậm hơn, sao vàng */
+.board.star { filter:saturate(1.7); }
+.star td span { color:#ffb000; font-size:1.8rem; -webkit-text-stroke:1.5px #7a3b00; }
+/* Kakuro */
+.kakuro td { background:#fffbe8; }
+.kakuro td.black { background:linear-gradient(135deg,#3b1f8f,#1d2460); }
+.kakuro td.clue { background:linear-gradient(to top right,#7b2cbf calc(50% - 1px),#fff 50%,#d6336c calc(50% + 1px)); }
+
+/* ---------- Menu mở đầu ---------- */
+.menu { max-width:732px; margin:10px auto; }
+.games { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+.games button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:16px 8px; border-width:3px; }
+.games b { font-size:2.2rem; }
+.games small { font-weight:400; color:#555f91; }
+.games button.on { background:#fff3b0; border-color:var(--ink); box-shadow:4px 4px 0 var(--ink); }
+.home { display:block; margin:0 auto 8px; }
+
+.account { display:flex; justify-content:flex-end; align-items:center; gap:8px; max-width:732px; margin:0 auto 8px; padding:0 4px; font-weight:700; }
+.cmp tr.me { background:#fff3b0; }

@@ -13,6 +13,7 @@ async function api(path, body, isForm) {
     headers: isForm ? {} : { 'Content-Type': 'application/json' },
     body: isForm ? body : JSON.stringify(body),
   };
+  opt.headers = { ...opt.headers, 'X-Token': localStorage.getItem('token') || '' };
   const r = await fetch(path, opt);
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.detail ? (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail)) : r.statusText);
@@ -23,6 +24,13 @@ createApp({
   data() {
     return {
       tabs: [{ id: 'play', name: 'Câu đố' }, { id: 'gen', name: 'Tạo đề' }, { id: 'hist', name: 'Lịch sử' }],
+      user: localStorage.getItem('user') || '', authOpen: false, authName: '', authPass: '', authMsg: '',
+      board: [], boardKind: '', peeked: {},
+      menu: true, pick: 'sudoku', pickSize: 9, pickLevel: null, genSdSize: 9,
+      games: [{ id: 'sudoku', name: 'Sudoku', icon: '🔢', desc: 'Điền số không trùng' },
+        { id: 'nonogram', name: 'Nonogram', icon: '🖼️', desc: 'Tô ô ra hình' },
+        { id: 'starbattle', name: 'Star Battle', icon: '⭐', desc: 'Đặt sao theo vùng' },
+        { id: 'kakuro', name: 'Kakuro', icon: '➕', desc: 'Ô chữ bằng phép cộng' }],
       tab: 'play', kind: 'sudoku', mode: 'edit', offline: !navigator.onLine, busy: false,
       msg: '', msgKind: '', cmpRows: [], shown: null, diff: [], wrong: [], hintCell: null,
       // Sudoku
@@ -232,9 +240,28 @@ createApp({
       if (!done) return;
       const secs = (Date.now() - this.t0) / 1000;
       this.say(`🎉 Hoàn thành trong ${secs.toFixed(1)} giây (${this.hints} gợi ý).`, 'ok');
+      if (this.peeked[JSON.stringify(this.puzzleDict())]) { this.say('Hoàn thành! Đề này đã xem lời giải nên không tính điểm.', 'warn'); this.solution = null; return; }
       api('/api/history', { player: this.player, kind: this.kind, puzzle: JSON.stringify(this.puzzleDict()),
         seconds: secs, level: this.level, hints: this.hints, solved: true }).catch(() => {});
       this.solution = null;
+    },
+    async signIn(path) {
+      this.authMsg = '';
+      if (!/^\w{3,20}$/.test(this.authName) || this.authPass.length < 8) { this.authMsg = 'Tên 3–20 ký tự (chữ không dấu, số, _); mật khẩu từ 8 ký tự.'; return; }
+      try {
+        const r = await api(path, { name: this.authName, password: this.authPass });
+        localStorage.setItem('token', r.token); localStorage.setItem('user', r.name);
+        this.user = this.player = r.name; this.savePlayer(); this.authPass = ''; this.authOpen = false; this.history = []; this.stats = [];
+      } catch (e) { this.authMsg = e.message; }
+    },
+    async signOut() {
+      try { await api('/api/logout', {}); } catch (e) { /* vẫn đăng xuất trên máy */ }
+      localStorage.removeItem('token'); localStorage.removeItem('user');
+      this.user = ''; this.player = 'khach'; this.savePlayer(); this.history = []; this.stats = [];
+    },
+    async openRank() {
+      this.menu = false; this.authOpen = false; this.tab = 'rank';
+      try { this.board = (await api(`/api/leaderboard?kind=${this.boardKind}`)).items; } catch (e) { this.say(e.message, 'err'); }
     },
     savePlayer() { localStorage.setItem('player', this.player); },
     async loadHistory() {
@@ -261,6 +288,7 @@ createApp({
     },
     diffCells(a, b) { const out = []; a.forEach((row, r) => row.forEach((v, c) => { if (v !== b[r][c]) out.push([r, c]); })); return out; },
     async doSolve() {
+      this.peeked[JSON.stringify(this.puzzleDict())] = true;
       this.busy = true; this.cmpRows = [];
       try {
         const r = await this.solveAny();
@@ -325,11 +353,25 @@ createApp({
       } catch (e) { this.say(e.message, 'err'); }
       this.busy = false;
     },
+    choose(id) { this.pick = id; this.pickSize = { sudoku: 9, nonogram: 8, starbattle: 6 }[id]; this.msg = ''; },
+    async startGame() {
+      this.savePlayer();
+      if (this.pick === 'kakuro') { this.kind = 'kakuro'; this.loadExample(); } else {
+        this.genKind = this.pick; this.genLevel = this.pickLevel; this.genSeed = null;
+        if (this.pick === 'sudoku') this.genSdSize = this.pickSize; else this.genSize = this.pickSize;
+        await this.doGenerate();
+        this.genSdSize = 9;
+        if (this.msgKind === 'err') return;
+      }
+      this.tab = 'play'; this.menu = false;
+      await this.startPlay();
+    },
+    manual() { this.savePlayer(); this.kind = this.pick; this.loadExample(); this.tab = 'play'; this.menu = false; },
     async doGenerate() {
       this.busy = true;
       try {
         const body = { kind: this.genKind, level: this.genKind === 'sudoku' ? this.genLevel : null,
-          size: this.genKind === 'sudoku' ? 9 : this.genSize, seed: this.genSeed || null };
+          size: this.genKind === 'sudoku' ? this.genSdSize : this.genSize, seed: this.genSeed || null };
         const r = await api('/api/generate', body);
         this.kind = this.genKind; this.reset(); this.tab = 'play';
         const p = r.puzzle;

@@ -1,0 +1,19 @@
+/* Chế độ loè loẹt: chỉ áp dụng khi <html> có lớp "party" */
+.party body { background:linear-gradient(120deg,#ffd6f3,#d6e4ff,#d4ffe9,#fff3b8,#ffd6f3) 0 0/400% 400%; animation:flow 14s ease infinite; }
+.party header h1 { background:linear-gradient(90deg,#ff2d95,#ff8a00,#00b86b,#2979ff,#a23cff,#ff2d95) 0 0/200%; -webkit-background-clip:text; background-clip:text; color:transparent; font-size:2.2rem; animation:slide 4s linear infinite; }
+.party header img { animation:wobble 2.5s ease-in-out infinite; }
+.party .tabs { background:linear-gradient(90deg,#4a1fb8,#b5179e,#f72585,#4361ee,#4a1fb8) 0 0/300%; animation:slide 8s linear infinite; }
+.party .tabs button.on { box-shadow:0 0 14px 3px #ffe45e; }
+.party button.primary { background:linear-gradient(90deg,#f72585,#7209b7,#4361ee,#f72585) 0 0/200%; animation:slide 2.5s linear infinite,glow 2s ease-in-out infinite; }
+.party button:hover:not(:disabled) { transform:translateY(-3px) rotate(-2deg) scale(1.07); box-shadow:0 6px 16px #f7258566; }
+.party .board { animation:halo 6s linear infinite; }
+.party .card,.party .msg { border-color:#f72585; box-shadow:6px 6px 0 #7209b7; }
+.party .timer { animation:wobble 1s ease-in-out infinite; }
+#fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:9; }
+#partyBtn { position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:10; border:2px solid var(--ink); border-radius:99px; }
+@keyframes flow { 50% { background-position:100% 100%; } }
+@keyframes slide { to { background-position:200% 0; } }
+@keyframes wobble { 25% { rotate:-7deg; } 75% { rotate:7deg; } }
+@keyframes glow { 50% { box-shadow:0 0 18px 5px #f7258588; } }
+@keyframes halo { 0%,100% { box-shadow:0 0 22px 4px #f7258599; } 33% { box-shadow:0 0 22px 4px #4361ee99; } 66% { box-shadow:0 0 22px 4px #00c97b99; } }
+@media (prefers-reduced-motion:reduce) { .party *,.party body { animation:none !important; } }
