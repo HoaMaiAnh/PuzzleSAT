@@ -73,24 +73,24 @@ Các loại câu đố được hỗ trợ
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/sudoku.webp" width="100%" alt="Giao diện minh họa Sudoku"/>
+      <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/sudoku.webp">
       <br/><strong>Sudoku</strong>
       <br/>Điền số thỏa mãn các ràng buộc hàng, cột và khối 3×3.
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/nonogram.webp" width="100%" alt="Giao diện minh họa Nonogram"/>
+      <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/nonogram.webp">
       <br/><strong>Nonogram</strong>
       <br/>Tô các ô dựa trên gợi ý số theo hàng và cột.
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/star-battle.png" width="100%" alt="Giao diện minh họa Star Battle"/>
+     <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/starbattle.webp">
       <br/><strong>Star Battle</strong>
       <br/>Đặt sao theo các quy tắc hàng, cột và vùng.
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/kakuro.webp" width="100%" alt="Giao diện minh họa Kakuro"/>
+     <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/kakuro.webp">
       <br/><strong>Kakuro</strong>
       <br/>Điền chữ số sao cho các tổng gợi ý được thỏa mãn.
     </td>
