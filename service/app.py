@@ -87,6 +87,7 @@ class HistoryReq(BaseModel):
     seconds: float = Field(ge=0, le=86400)
     level: int | None = None
     hints: int = 0
+    mistakes: int = Field(0, ge=0, le=10000)
     solved: bool = True
 
 
@@ -239,6 +240,8 @@ def _db() -> sqlite3.Connection:
     con.execute("""CREATE TABLE IF NOT EXISTS history (
         id INTEGER PRIMARY KEY, player TEXT, kind TEXT, puzzle TEXT, seconds REAL,
         level INTEGER, hints INTEGER, solved INTEGER, at REAL)""")
+    if "mistakes" not in [c[1] for c in con.execute("PRAGMA table_info(history)")]:
+        con.execute("ALTER TABLE history ADD COLUMN mistakes INTEGER DEFAULT 0")
     return con
 
 
@@ -293,8 +296,8 @@ def add_history(req: HistoryReq, x_token: str = Header("")) -> dict[str, Any]:
     with closing(_db()) as con, con:
         player = auth.check_owner(con, req.player, x_token)
         cur = con.execute(
-            "INSERT INTO history(player, kind, puzzle, seconds, level, hints, solved, at) VALUES (?,?,?,?,?,?,?,?)",
-            (player, req.kind, req.puzzle, req.seconds, req.level, req.hints, int(req.solved), time.time()))
+            "INSERT INTO history(player, kind, puzzle, seconds, level, hints, solved, at, mistakes) VALUES (?,?,?,?,?,?,?,?,?)",
+            (player, req.kind, req.puzzle, req.seconds, req.level, req.hints, int(req.solved), time.time(), req.mistakes))
         return {"id": cur.lastrowid}
 
 
