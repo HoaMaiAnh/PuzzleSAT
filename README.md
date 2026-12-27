@@ -85,14 +85,13 @@ Các loại câu đố được hỗ trợ
   </tr>
   <tr>
     <td align="center" width="50%">
-     <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/star-battle.webp">
-      <br/><strong>Star Battle</strong>
-      <br/>Đặt sao theo các quy tắc hàng, cột và vùng.
-    </td>
-    <td align="center" width="50%">
-     <img src="PuzzleSAT_README_images_package (1)/docs/screenshots/kakuro.webp">
-      <br/><strong>Kakuro</strong>
-      <br/>Điền chữ số sao cho các tổng gợi ý được thỏa mãn.
+      <img src="docs/screenshots/star-battle.png"
+           width="100%"
+           alt="Giao diện minh họa Star Battle"/>
+      <br/>
+      <strong>Star Battle</strong>
+      <br/>
+      Đặt sao theo các quy tắc hàng, cột và vùng.
     </td>
   </tr>
 </table>
