@@ -173,3 +173,11 @@ main { animation:rise .2s ease-out; }
 
 .account { display:flex; justify-content:flex-end; align-items:center; gap:8px; max-width:732px; margin:0 auto 8px; padding:0 4px; font-weight:700; }
 .cmp tr.me { background:#fff3b0; }
+
+/* ---------- Đăng nhập / đăng ký ---------- */
+.auth { max-width:380px; margin:12px auto; text-align:center; }
+.auth form { display:flex; flex-direction:column; gap:10px; text-align:left; }
+.auth form label { display:flex; flex-direction:column; gap:4px; font-weight:700; }
+.auth form label.check { flex-direction:row; align-items:center; font-weight:400; }
+.auth small { margin-top:-6px; color:#555f91; }
+.auth a { color:var(--blue); font-weight:700; }

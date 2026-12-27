@@ -24,7 +24,7 @@ createApp({
   data() {
     return {
       tabs: [{ id: 'play', name: 'Câu đố' }, { id: 'gen', name: 'Tạo đề' }, { id: 'hist', name: 'Lịch sử' }],
-      user: localStorage.getItem('user') || '', authOpen: false, authName: '', authPass: '', authMsg: '',
+      user: localStorage.getItem('user') || '', authMode: '', showPass: false, authPass2: '', authName: '', authPass: '', authMsg: '',
       board: [], boardKind: '', peeked: {},
       menu: true, pick: 'sudoku', pickSize: 9, pickLevel: null, genSdSize: 9,
       games: [{ id: 'sudoku', name: 'Sudoku', icon: '🔢', desc: 'Điền số không trùng' },
@@ -245,14 +245,25 @@ createApp({
         seconds: secs, level: this.level, hints: this.hints, solved: true }).catch(() => {});
       this.solution = null;
     },
-    async signIn(path) {
+    openAuth(mode) { this.authMode = mode; this.authMsg = ''; this.authPass = this.authPass2 = ''; this.showPass = false; },
+    async submitAuth() {
       this.authMsg = '';
-      if (!/^\w{3,20}$/.test(this.authName) || this.authPass.length < 8) { this.authMsg = 'Tên 3–20 ký tự (chữ không dấu, số, _); mật khẩu từ 8 ký tự.'; return; }
+      const reg = this.authMode === 'register';
+      if (!/^\w{3,20}$/.test(this.authName)) { this.authMsg = 'Tên đăng nhập cần 3–20 ký tự: chữ không dấu, số hoặc _.'; return; }
+      if (this.authPass.length < 8) { this.authMsg = 'Mật khẩu cần ít nhất 8 ký tự.'; return; }
+      if (reg && this.authPass !== this.authPass2) { this.authMsg = 'Hai mật khẩu chưa giống nhau.'; return; }
+      this.busy = true;
       try {
-        const r = await api(path, { name: this.authName, password: this.authPass });
+        const r = await api(reg ? '/api/register' : '/api/login', { name: this.authName, password: this.authPass });
         localStorage.setItem('token', r.token); localStorage.setItem('user', r.name);
-        this.user = this.player = r.name; this.savePlayer(); this.authPass = ''; this.authOpen = false; this.history = []; this.stats = [];
-      } catch (e) { this.authMsg = e.message; }
+        this.user = this.player = r.name; this.savePlayer(); this.history = []; this.stats = [];
+        this.authPass = this.authPass2 = ''; this.authMode = '';
+      } catch (e) {
+        if (e instanceof TypeError) this.authMsg = 'Không kết nối được máy chủ. Hãy kiểm tra uvicorn đang chạy.';
+        else if (e.message === 'Not Found') this.authMsg = 'Máy chủ đang chạy bản cũ. Hãy chép thư mục service rồi khởi động lại uvicorn.';
+        else this.authMsg = e.message;
+      }
+      this.busy = false;
     },
     async signOut() {
       try { await api('/api/logout', {}); } catch (e) { /* vẫn đăng xuất trên máy */ }
@@ -260,7 +271,7 @@ createApp({
       this.user = ''; this.player = 'khach'; this.savePlayer(); this.history = []; this.stats = [];
     },
     async openRank() {
-      this.menu = false; this.authOpen = false; this.tab = 'rank';
+      this.menu = false; this.authMode = ''; this.tab = 'rank';
       try { this.board = (await api(`/api/leaderboard?kind=${this.boardKind}`)).items; } catch (e) { this.say(e.message, 'err'); }
     },
     savePlayer() { localStorage.setItem('player', this.player); },

@@ -22,16 +22,26 @@
   <div class="account">
     <button @click="openRank">🏆 Xếp hạng</button>
     <template v-if="user"><span>👤 {{ user }}</span><button @click="signOut">Đăng xuất</button></template>
-    <button v-else @click="authOpen=!authOpen; authMsg=''">Đăng nhập / Đăng ký</button>
+    <template v-else><button @click="openAuth('login')">Đăng nhập</button><button class="reg" @click="openAuth('register')">Đăng ký</button></template>
   </div>
-  <section class="card menu" v-if="authOpen && !user">
-    <h2>Tài khoản</h2>
-    <div class="row"><label>Tên đăng nhập <input v-model.trim="authName" autocomplete="username" maxlength="20"></label></div>
-    <div class="row"><label>Mật khẩu <input type="password" v-model="authPass" autocomplete="current-password" maxlength="72" @keyup.enter="signIn('/api/login')"></label></div>
-    <div class="actions"><button class="primary" @click="signIn('/api/login')">Đăng nhập</button><button @click="signIn('/api/register')">Đăng ký</button></div>
-    <div class="msg err" v-if="authMsg">{{ authMsg }}</div>
+  <section class="card auth" v-if="authMode">
+    <h2>{{ authMode==='login' ? 'Đăng nhập' : 'Tạo tài khoản' }}</h2>
+    <form @submit.prevent="submitAuth" :key="authMode">
+      <label>Tên đăng nhập<input v-model.trim="authName" autocomplete="username" maxlength="20" required></label>
+      <small v-if="authMode==='register'">3–20 ký tự: chữ không dấu, số hoặc dấu _</small>
+      <label>Mật khẩu<input :type="showPass ? 'text' : 'password'" v-model="authPass" :autocomplete="authMode==='login' ? 'current-password' : 'new-password'" maxlength="72" required></label>
+      <small v-if="authMode==='register'">Ít nhất 8 ký tự</small>
+      <label v-if="authMode==='register'">Nhập lại mật khẩu<input :type="showPass ? 'text' : 'password'" v-model="authPass2" autocomplete="new-password" maxlength="72" required></label>
+      <label class="check"><input type="checkbox" v-model="showPass"> Hiện mật khẩu</label>
+      <div class="msg err" role="alert" v-if="authMsg">{{ authMsg }}</div>
+      <button type="submit" class="primary" :disabled="busy">{{ authMode==='login' ? 'Đăng nhập' : 'Đăng ký' }}</button>
+    </form>
+    <p v-if="authMode==='login'">Chưa có tài khoản? <a href="#" @click.prevent="openAuth('register')">Đăng ký</a></p>
+    <p v-else>Đã có tài khoản? <a href="#" @click.prevent="openAuth('login')">Đăng nhập</a></p>
+    <button @click="authMode=''">Quay lại, chơi như khách</button>
   </section>
 
+  <template v-if="!authMode">
   <section class="card menu" v-if="menu">
     <h2>Chọn trò chơi</h2>
     <div class="games">
@@ -244,6 +254,8 @@
       <p class="hint-txt">Điểm mỗi đề = cấp độ × số ô, giải nhanh được thưởng thêm, mỗi gợi ý trừ 20. Xem lời giải thì không tính.</p>
     </div>
   </main>
+
+  </template>
 
   <footer>Bài tập lớn Toán rời rạc – Đề tài 03. Lõi: mã hóa CNF, DPLL, quay lui MRV, dancing links.</footer>
 </div>
