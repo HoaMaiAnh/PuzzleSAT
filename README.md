@@ -134,7 +134,8 @@ python -m pip install -r requirements.txt
 uvicorn service.app:app --port 8000
 ```
 
-Mở ứng dụng tại <http://localhost:8000> và tài liệu API tại <http://localhost:8000/docs>.
+### BẮT ĐẦU NHANH TẠI
+Đường dẫn https://puzzlesat-1.onrender.com/
 
 ### Chạy bằng Docker
 
