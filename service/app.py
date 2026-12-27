@@ -313,7 +313,7 @@ def get_history(player: str, limit: int = 50, x_token: str = Header("")) -> dict
         rows = con.execute(
             "SELECT id, kind, puzzle, seconds, level, hints, solved, at, mistakes, correct FROM history WHERE player=? "
             "ORDER BY at DESC LIMIT ?", (player, max(1, min(500, limit)))).fetchall()
-    registered = auth.has_account(con, player)
+        registered = auth.has_account(con, player)
     keys = ["id", "kind", "puzzle", "seconds", "level", "hints", "solved", "at", "mistakes", "correct"]
     items = [dict(zip(keys, r, strict=True)) for r in rows]
     for it in items:
