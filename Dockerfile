@@ -17,3 +17,5 @@ RUN pip install --no-cache-dir .
 RUN python -c "from puzzlesat import native; assert native.available()"
 
 ENV PUZZLESAT_DB=/data/puzzlesat.db
+ENV PYTHONUNBUFFERED=1
+CMD ["sh", "-c", "uvicorn service.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
