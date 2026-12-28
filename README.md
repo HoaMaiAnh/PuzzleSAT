@@ -204,8 +204,8 @@ PuzzleSAT được thực hiện trong khuôn khổ **Bài tập lớn Toán r�
     <tr>
       <td align="center" width="180">
         <a href="https://github.com/25112163-sys">
-          <img src="https://github.com/25112163-sys.png" width="90" height="90" alt="25112163-sys" /><br />
-          <strong>25112163-sys</strong>
+          <img src="https://github.com/DiKayOne.png" width="90" height="90" alt="DiKayOne" /><br />
+          <strong>DiKayOne</strong>
         </a>
       </td>
       <td align="center" width="180">
