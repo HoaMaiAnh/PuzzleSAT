@@ -230,9 +230,23 @@ PuzzleSAT được thực hiện trong khuôn khổ **Bài tập lớn Toán r�
 
 ## Đóng góp và ghi nhận
 
-Dự án được phát triển theo nhóm trong khuôn khổ học phần. Vui lòng tham khảo tài liệu phân công trong `docs/nop_bai/` để biết vai trò thành viên và tình trạng các hạng mục. Các thư viện và bộ dữ liệu bên ngoài được ghi nhận theo giấy phép và thông tin nguồn tương ứng trong repository.
+PuzzleSAT là sản phẩm bài tập lớn học phần Toán rời rạc – Đề tài 03, được nghiên cứu, xây dựng và phát triển bởi các thành viên Nhóm 7.
 
----
+
+### Báo cáo và tài liệu dự án
+
+Nhóm cung cấp báo cáo và mã nguồn để giảng viên thuận tiện tham khảo, đánh giá và kiểm tra sản phẩm.
+
+📄 **Báo cáo bài tập lớn PuzzleSAT (PDF)**
+
+👉 [Xem và tải báo cáo PDF](puzzlesat_bao_cao_nhom_7.pdf)
+
+💻 **Mã nguồn dự án**
+
+👉 [Truy cập repository PuzzleSAT trên GitHub](https://github.com/HoaMaiAnh/PuzzleSAT)
+
+
+
 
 <div align="center">
   <strong>PuzzleSAT</strong><br />
